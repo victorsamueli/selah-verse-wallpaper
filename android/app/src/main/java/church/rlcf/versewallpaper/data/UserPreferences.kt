@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -14,11 +15,13 @@ import kotlinx.coroutines.flow.map
 private val Context.dataStore by preferencesDataStore(name = "rlcf_verse_prefs")
 
 data class UserPrefsState(
-    val selectedPlan: PlanId = PlanId.ADULT,
+    val selectedListId: String = PlanId.ADULT.slug,
+    val pinnedVerseId: String? = null,
+    val selectedBackdropId: String = WallpaperCatalog.DEFAULT_BACKDROP_ID,
+    val outputMode: OutputMode = OutputMode.BOTH,
     val target: WallpaperTarget = WallpaperTarget.BOTH,
     val autoSwitchEnabled: Boolean = true,
-    val scrimOpacity: Float = 0.44f,
-    val fontScale: Float = 1.0f,
+    val style: StudioStyle = StudioStyle(),
     val lastAppliedVerseId: String? = null,
     val lastAppliedEpochMs: Long = 0L,
 )
@@ -26,22 +29,62 @@ data class UserPrefsState(
 class UserPreferences(private val context: Context) {
 
     private object Keys {
-        val SELECTED_PLAN = stringPreferencesKey("selected_plan")
+        val SELECTED_LIST_ID = stringPreferencesKey("selected_list_id")
+        val LEGACY_SELECTED_PLAN = stringPreferencesKey("selected_plan")
+        val PINNED_VERSE_ID = stringPreferencesKey("pinned_verse_id")
+        val BACKDROP_ID = stringPreferencesKey("selected_backdrop_id")
+        val OUTPUT_MODE = stringPreferencesKey("output_mode")
         val WALLPAPER_TARGET = stringPreferencesKey("wallpaper_target")
         val AUTO_SWITCH = booleanPreferencesKey("auto_switch_enabled")
-        val SCRIM_OPACITY = floatPreferencesKey("scrim_opacity")
+
+        val ALIGNMENT = stringPreferencesKey("style_alignment")
+        val FONT = stringPreferencesKey("style_font")
+        val TEXT_COLOR = intPreferencesKey("style_text_color")
+        val TEXT_OPACITY = floatPreferencesKey("style_text_opacity")
         val FONT_SCALE = floatPreferencesKey("font_scale")
+        val LINE_HEIGHT = floatPreferencesKey("style_line_height")
+        val LETTER_SPACING = floatPreferencesKey("style_letter_spacing")
+        val BLUR_RADIUS = floatPreferencesKey("style_blur_radius")
+        val BRIGHTNESS = floatPreferencesKey("style_brightness")
+        val HUE_COLOR = intPreferencesKey("style_hue_color")
+        val SCRIM_OPACITY = floatPreferencesKey("scrim_opacity")
+        val VERTICAL_ZONE = stringPreferencesKey("style_vertical_zone")
+        val SHOW_WEEK_BADGE = booleanPreferencesKey("style_show_week_badge")
+        val WIDGET_CARD_COLOR = intPreferencesKey("style_widget_card_color")
+        val WIDGET_CARD_OPACITY = floatPreferencesKey("style_widget_card_opacity")
+
         val LAST_APPLIED_VERSE_ID = stringPreferencesKey("last_applied_verse_id")
         val LAST_APPLIED_EPOCH_MS = longPreferencesKey("last_applied_epoch_ms")
     }
 
     val stateFlow: Flow<UserPrefsState> = context.dataStore.data.map { prefs ->
+        val listId = prefs[Keys.SELECTED_LIST_ID]
+            ?: prefs[Keys.LEGACY_SELECTED_PLAN]
+            ?: PlanId.ADULT.slug
         UserPrefsState(
-            selectedPlan = PlanId.fromSlug(prefs[Keys.SELECTED_PLAN] ?: PlanId.ADULT.slug),
+            selectedListId = listId,
+            pinnedVerseId = prefs[Keys.PINNED_VERSE_ID]?.takeIf { it.isNotBlank() },
+            selectedBackdropId = prefs[Keys.BACKDROP_ID] ?: WallpaperCatalog.DEFAULT_BACKDROP_ID,
+            outputMode = OutputMode.fromName(prefs[Keys.OUTPUT_MODE]),
             target = WallpaperTarget.fromName(prefs[Keys.WALLPAPER_TARGET]),
             autoSwitchEnabled = prefs[Keys.AUTO_SWITCH] ?: true,
-            scrimOpacity = (prefs[Keys.SCRIM_OPACITY] ?: 0.44f).coerceIn(0.15f, 0.80f),
-            fontScale = (prefs[Keys.FONT_SCALE] ?: 1.0f).coerceIn(0.80f, 1.35f),
+            style = StudioStyle(
+                alignment = VerseAlignment.fromName(prefs[Keys.ALIGNMENT]),
+                font = VerseFont.fromName(prefs[Keys.FONT]),
+                textColorArgb = prefs[Keys.TEXT_COLOR] ?: 0xFFFFFFFF.toInt(),
+                textOpacity = (prefs[Keys.TEXT_OPACITY] ?: 1.0f).coerceIn(0.35f, 1.0f),
+                fontScale = (prefs[Keys.FONT_SCALE] ?: 1.0f).coerceIn(0.75f, 1.40f),
+                lineHeightMultiplier = (prefs[Keys.LINE_HEIGHT] ?: 1.24f).coerceIn(0.95f, 1.65f),
+                letterSpacingEm = (prefs[Keys.LETTER_SPACING] ?: 0.0f).coerceIn(-0.02f, 0.18f),
+                blurRadius = (prefs[Keys.BLUR_RADIUS] ?: 0f).coerceIn(0f, 25f),
+                brightness = (prefs[Keys.BRIGHTNESS] ?: 0f).coerceIn(-0.6f, 0.3f),
+                hueColorArgb = prefs[Keys.HUE_COLOR] ?: 0xFF050914.toInt(),
+                scrimOpacity = (prefs[Keys.SCRIM_OPACITY] ?: 0.42f).coerceIn(0.0f, 0.85f),
+                verticalZone = VerticalZone.fromName(prefs[Keys.VERTICAL_ZONE]),
+                showWeekBadge = prefs[Keys.SHOW_WEEK_BADGE] ?: true,
+                widgetCardColorArgb = prefs[Keys.WIDGET_CARD_COLOR] ?: 0xFF0B1122.toInt(),
+                widgetCardOpacity = (prefs[Keys.WIDGET_CARD_OPACITY] ?: 0.86f).coerceIn(0.0f, 1.0f),
+            ),
             lastAppliedVerseId = prefs[Keys.LAST_APPLIED_VERSE_ID],
             lastAppliedEpochMs = prefs[Keys.LAST_APPLIED_EPOCH_MS] ?: 0L,
         )
@@ -49,8 +92,29 @@ class UserPreferences(private val context: Context) {
 
     suspend fun current(): UserPrefsState = stateFlow.first()
 
-    suspend fun setSelectedPlan(planId: PlanId) {
-        context.dataStore.edit { it[Keys.SELECTED_PLAN] = planId.slug }
+    suspend fun setSelectedList(listId: String, clearPin: Boolean = true) {
+        context.dataStore.edit {
+            it[Keys.SELECTED_LIST_ID] = listId
+            if (clearPin) it.remove(Keys.PINNED_VERSE_ID)
+        }
+    }
+
+    suspend fun setPinnedVerse(verseId: String?) {
+        context.dataStore.edit {
+            if (verseId.isNullOrBlank()) {
+                it.remove(Keys.PINNED_VERSE_ID)
+            } else {
+                it[Keys.PINNED_VERSE_ID] = verseId
+            }
+        }
+    }
+
+    suspend fun setSelectedBackdrop(backdropId: String) {
+        context.dataStore.edit { it[Keys.BACKDROP_ID] = backdropId }
+    }
+
+    suspend fun setOutputMode(mode: OutputMode) {
+        context.dataStore.edit { it[Keys.OUTPUT_MODE] = mode.name }
     }
 
     suspend fun setTarget(target: WallpaperTarget) {
@@ -61,12 +125,42 @@ class UserPreferences(private val context: Context) {
         context.dataStore.edit { it[Keys.AUTO_SWITCH] = enabled }
     }
 
-    suspend fun setScrimOpacity(opacity: Float) {
-        context.dataStore.edit { it[Keys.SCRIM_OPACITY] = opacity.coerceIn(0.15f, 0.80f) }
-    }
-
-    suspend fun setFontScale(scale: Float) {
-        context.dataStore.edit { it[Keys.FONT_SCALE] = scale.coerceIn(0.80f, 1.35f) }
+    suspend fun updateStyle(transform: (StudioStyle) -> StudioStyle) {
+        context.dataStore.edit { prefs ->
+            val current = StudioStyle(
+                alignment = VerseAlignment.fromName(prefs[Keys.ALIGNMENT]),
+                font = VerseFont.fromName(prefs[Keys.FONT]),
+                textColorArgb = prefs[Keys.TEXT_COLOR] ?: 0xFFFFFFFF.toInt(),
+                textOpacity = prefs[Keys.TEXT_OPACITY] ?: 1.0f,
+                fontScale = prefs[Keys.FONT_SCALE] ?: 1.0f,
+                lineHeightMultiplier = prefs[Keys.LINE_HEIGHT] ?: 1.24f,
+                letterSpacingEm = prefs[Keys.LETTER_SPACING] ?: 0.0f,
+                blurRadius = prefs[Keys.BLUR_RADIUS] ?: 0f,
+                brightness = prefs[Keys.BRIGHTNESS] ?: 0f,
+                hueColorArgb = prefs[Keys.HUE_COLOR] ?: 0xFF050914.toInt(),
+                scrimOpacity = prefs[Keys.SCRIM_OPACITY] ?: 0.42f,
+                verticalZone = VerticalZone.fromName(prefs[Keys.VERTICAL_ZONE]),
+                showWeekBadge = prefs[Keys.SHOW_WEEK_BADGE] ?: true,
+                widgetCardColorArgb = prefs[Keys.WIDGET_CARD_COLOR] ?: 0xFF0B1122.toInt(),
+                widgetCardOpacity = prefs[Keys.WIDGET_CARD_OPACITY] ?: 0.86f,
+            )
+            val next = transform(current)
+            prefs[Keys.ALIGNMENT] = next.alignment.name
+            prefs[Keys.FONT] = next.font.name
+            prefs[Keys.TEXT_COLOR] = next.textColorArgb
+            prefs[Keys.TEXT_OPACITY] = next.textOpacity.coerceIn(0.35f, 1.0f)
+            prefs[Keys.FONT_SCALE] = next.fontScale.coerceIn(0.75f, 1.40f)
+            prefs[Keys.LINE_HEIGHT] = next.lineHeightMultiplier.coerceIn(0.95f, 1.65f)
+            prefs[Keys.LETTER_SPACING] = next.letterSpacingEm.coerceIn(-0.02f, 0.18f)
+            prefs[Keys.BLUR_RADIUS] = next.blurRadius.coerceIn(0f, 25f)
+            prefs[Keys.BRIGHTNESS] = next.brightness.coerceIn(-0.6f, 0.3f)
+            prefs[Keys.HUE_COLOR] = next.hueColorArgb
+            prefs[Keys.SCRIM_OPACITY] = next.scrimOpacity.coerceIn(0.0f, 0.85f)
+            prefs[Keys.VERTICAL_ZONE] = next.verticalZone.name
+            prefs[Keys.SHOW_WEEK_BADGE] = next.showWeekBadge
+            prefs[Keys.WIDGET_CARD_COLOR] = next.widgetCardColorArgb
+            prefs[Keys.WIDGET_CARD_OPACITY] = next.widgetCardOpacity.coerceIn(0.0f, 1.0f)
+        }
     }
 
     suspend fun recordApplied(verseId: String, epochMs: Long = System.currentTimeMillis()) {

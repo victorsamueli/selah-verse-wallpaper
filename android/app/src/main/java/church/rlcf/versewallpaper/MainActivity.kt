@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CollectionsBookmark
+import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -28,9 +29,10 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import church.rlcf.versewallpaper.ui.LibraryScreen
+import church.rlcf.versewallpaper.ui.ListsScreen
 import church.rlcf.versewallpaper.ui.MainViewModel
-import church.rlcf.versewallpaper.ui.TodayScreen
+import church.rlcf.versewallpaper.ui.ScheduleScreen
+import church.rlcf.versewallpaper.ui.StudioScreen
 import church.rlcf.versewallpaper.ui.theme.CosmosVerseTheme
 
 class MainActivity : ComponentActivity() {
@@ -45,20 +47,20 @@ class MainActivity : ComponentActivity() {
         )
         setContent {
             CosmosVerseTheme {
-                RlcfWallpaperApp(viewModel)
+                SelahApp(viewModel)
             }
         }
     }
 
     override fun onResume() {
         super.onResume()
-        viewModel.refreshPermissionsState()
+        viewModel.refreshSystemState()
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun RlcfWallpaperApp(viewModel: MainViewModel) {
+private fun SelahApp(viewModel: MainViewModel) {
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     var selectedTab by remember { mutableIntStateOf(0) }
@@ -82,42 +84,59 @@ private fun RlcfWallpaperApp(viewModel: MainViewModel) {
                     selected = selectedTab == 0,
                     onClick = { selectedTab = 0 },
                     icon = { Icon(Icons.Rounded.AutoAwesome, contentDescription = null) },
-                    label = { Text("Today") },
+                    label = { Text("Studio") },
                 )
                 NavigationBarItem(
                     selected = selectedTab == 1,
                     onClick = { selectedTab = 1 },
                     icon = { Icon(Icons.Rounded.CollectionsBookmark, contentDescription = null) },
-                    label = { Text("Plans & Library") },
+                    label = { Text("Lists") },
+                )
+                NavigationBarItem(
+                    selected = selectedTab == 2,
+                    onClick = { selectedTab = 2 },
+                    icon = { Icon(Icons.Rounded.Schedule, contentDescription = null) },
+                    label = { Text("Schedule") },
                 )
             }
         },
     ) { innerPadding ->
-        if (selectedTab == 0) {
-            TodayScreen(
+        when (selectedTab) {
+            0 -> StudioScreen(
                 uiState = uiState,
-                onTargetSelected = viewModel::selectTarget,
-                onApplyNow = viewModel::applyCurrentPreviewWallpaper,
-                onToggleAutoSwitch = viewModel::toggleAutoSwitch,
-                onResetToCurrentWeek = viewModel::resetToCurrentWeek,
-                onNavigateToLibrary = { selectedTab = 1 },
-                onDownloadActivePlan = {
-                    uiState.activePlan?.let(viewModel::downloadPlan)
-                },
+                onPreviewModeChange = viewModel::setPreviewMode,
+                onStyleChange = viewModel::updateStyle,
+                onSelectBackdrop = viewModel::selectBackdrop,
+                onLoadThumbnail = viewModel::loadBackdropThumbnail,
+                onImportCustomPhoto = viewModel::importCustomWallpaper,
+                onDeleteCustomBackdrop = viewModel::deleteCustomWallpaper,
+                onResetPin = viewModel::clearPinnedVerse,
+                onApplyOutput = viewModel::applyCurrentOutput,
                 modifier = Modifier.padding(innerPadding),
             )
-        } else {
-            LibraryScreen(
+            1 -> ListsScreen(
                 uiState = uiState,
-                onSelectPlan = viewModel::selectPlan,
-                onDownloadPlan = viewModel::downloadPlan,
-                onDeletePlan = viewModel::deletePlanPackage,
-                onScrimChanged = viewModel::updateScrimOpacity,
-                onFontScaleChanged = viewModel::updateFontScale,
+                onSelectList = viewModel::selectList,
                 onSelectVerse = { verse ->
-                    viewModel.previewVerse(verse)
+                    viewModel.selectAndPinVerse(verse)
                     selectedTab = 0
                 },
+                onCreateCustomList = viewModel::createCustomList,
+                onImportDelimitedUri = viewModel::importDelimitedUri,
+                onDeleteCustomList = viewModel::deleteCustomList,
+                onAddCustomVerse = viewModel::addCustomVerse,
+                onDeleteCustomVerse = viewModel::deleteCustomVerse,
+                sampleCsvProvider = viewModel::sampleCsvContent,
+                modifier = Modifier.padding(innerPadding),
+            )
+            else -> ScheduleScreen(
+                uiState = uiState,
+                onOutputModeSelected = viewModel::setOutputMode,
+                onTargetSelected = viewModel::selectTarget,
+                onToggleAutoSwitch = viewModel::toggleAutoSwitch,
+                onPinWidget = viewModel::pinWidgetToHomeScreen,
+                onDownloadPack = viewModel::downloadPack,
+                onDeletePack = viewModel::deletePack,
                 modifier = Modifier.padding(innerPadding),
             )
         }

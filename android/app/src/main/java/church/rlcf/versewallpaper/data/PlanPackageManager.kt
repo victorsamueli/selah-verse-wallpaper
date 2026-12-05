@@ -39,11 +39,11 @@ class PlanPackageManager(
     }
 
     fun isPlanDownloaded(plan: PlanData): Boolean {
+        if (plan.isCustom) return false
         val dir = planDirectory(PlanId.fromSlug(plan.id))
         if (!dir.exists()) return false
         return plan.verses.all { verse ->
-            val f = File(dir, verse.assetFileName)
-            f.exists() && f.length() > 0L
+            verse.assetFileName.isNotBlank() && File(dir, verse.assetFileName).let { it.exists() && it.length() > 0L }
         }
     }
 

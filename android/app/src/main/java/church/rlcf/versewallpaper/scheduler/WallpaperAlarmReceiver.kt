@@ -32,7 +32,10 @@ class WallpaperAlarmReceiver : BroadcastReceiver() {
                     action == Intent.ACTION_TIMEZONE_CHANGED
 
                 if (isWeeklyTrigger || isSystemRecovery) {
-                    val verse = VerseRepository(appContext).getCurrentVerse(state.selectedPlan)
+                    val verse = VerseRepository(appContext).getActiveVerse(
+                        listId = state.selectedListId,
+                        pinnedVerseId = state.pinnedVerseId,
+                    )
                     if (isWeeklyTrigger || state.lastAppliedVerseId != verse.id) {
                         WallpaperSyncRunner.applyVerseAndRecord(appContext, prefs, state, verse)
                     }

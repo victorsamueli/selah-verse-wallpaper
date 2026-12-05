@@ -23,6 +23,72 @@ enum class WallpaperTarget(val label: String) {
     }
 }
 
+enum class OutputMode(val label: String) {
+    WALLPAPER_ONLY("Wallpaper Only"),
+    WIDGET_ONLY("Widget Only"),
+    BOTH("Both");
+
+    companion object {
+        fun fromName(name: String?): OutputMode =
+            entries.firstOrNull { it.name == name } ?: BOTH
+    }
+}
+
+enum class VerseAlignment(val label: String) {
+    LEFT("Left"),
+    CENTER("Center"),
+    RIGHT("Right"),
+    JUSTIFY("Justify");
+
+    companion object {
+        fun fromName(name: String?): VerseAlignment =
+            entries.firstOrNull { it.name == name } ?: CENTER
+    }
+}
+
+enum class VerseFont(val label: String, val typefaceName: String, val styleFlags: Int) {
+    SANS("Modern Sans", "sans-serif-medium", android.graphics.Typeface.NORMAL),
+    SERIF("Editorial Serif", "serif", android.graphics.Typeface.NORMAL),
+    DISPLAY("Bold Display", "sans-serif-condensed", android.graphics.Typeface.BOLD),
+    MONO("Minimal Mono", "monospace", android.graphics.Typeface.NORMAL),
+    LIGHT("Airy Light", "sans-serif-light", android.graphics.Typeface.NORMAL);
+
+    companion object {
+        fun fromName(name: String?): VerseFont =
+            entries.firstOrNull { it.name == name } ?: SANS
+    }
+}
+
+enum class VerticalZone(val label: String, val topFraction: Float, val bottomFraction: Float) {
+    TOP_SAFE("Top", 0.20f, 0.52f),
+    MID_SAFE("Mid", 0.27f, 0.60f),
+    CENTER("Center", 0.34f, 0.70f),
+    LOWER("Lower", 0.45f, 0.78f);
+
+    companion object {
+        fun fromName(name: String?): VerticalZone =
+            entries.firstOrNull { it.name == name } ?: MID_SAFE
+    }
+}
+
+data class StudioStyle(
+    val alignment: VerseAlignment = VerseAlignment.CENTER,
+    val font: VerseFont = VerseFont.SANS,
+    val textColorArgb: Int = 0xFFFFFFFF.toInt(),
+    val textOpacity: Float = 1.0f,
+    val fontScale: Float = 1.0f,
+    val lineHeightMultiplier: Float = 1.24f,
+    val letterSpacingEm: Float = 0.0f,
+    val blurRadius: Float = 0f,
+    val brightness: Float = 0.0f,
+    val hueColorArgb: Int = 0xFF050914.toInt(),
+    val scrimOpacity: Float = 0.42f,
+    val verticalZone: VerticalZone = VerticalZone.MID_SAFE,
+    val showWeekBadge: Boolean = true,
+    val widgetCardColorArgb: Int = 0xFF0B1122.toInt(),
+    val widgetCardOpacity: Float = 0.86f,
+)
+
 @Serializable
 data class PlansBundle(
     val year: Int,
@@ -34,7 +100,8 @@ data class PlansBundle(
 data class PlanData(
     val id: String,
     val label: String,
-    val year: Int,
+    val year: Int = 2026,
+    val isCustom: Boolean = false,
     val verses: List<VerseItem>,
 )
 
@@ -42,18 +109,30 @@ data class PlanData(
 data class VerseItem(
     val id: String,
     val weekNumber: Int,
-    val date: String,
-    val verseType: String,
+    val date: String = "",
+    val verseType: String = "",
     val text: String,
     val reference: String,
-    val translation: String,
-    val assetFileName: String,
+    val translation: String = "",
+    val assetFileName: String = "",
+    val tags: List<String> = emptyList(),
 ) {
     val typeLabel: String
-        get() = if (verseType.equals("PRO", ignoreCase = true)) "PROMISE" else "COMMAND"
+        get() = when {
+            verseType.equals("PRO", ignoreCase = true) -> "PROMISE"
+            verseType.equals("CMD", ignoreCase = true) -> "COMMAND"
+            else -> ""
+        }
+
+    val weekBadgeText: String
+        get() = if (typeLabel.isNotEmpty()) {
+            "$typeLabel · WEEK $weekNumber"
+        } else {
+            "WEEK $weekNumber"
+        }
 }
 
-data class AppearanceSettings(
-    val scrimOpacity: Float = 0.44f,
-    val fontScale: Float = 1.0f,
+@Serializable
+data class CustomListsStorage(
+    val lists: List<PlanData> = emptyList(),
 )

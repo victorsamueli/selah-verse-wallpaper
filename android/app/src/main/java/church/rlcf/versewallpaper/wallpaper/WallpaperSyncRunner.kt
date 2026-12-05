@@ -1,11 +1,12 @@
 package church.rlcf.versewallpaper.wallpaper
 
 import android.content.Context
-import church.rlcf.versewallpaper.data.AppearanceSettings
-import church.rlcf.versewallpaper.data.PlanPackageManager
+import church.rlcf.versewallpaper.data.OutputMode
 import church.rlcf.versewallpaper.data.UserPreferences
 import church.rlcf.versewallpaper.data.UserPrefsState
 import church.rlcf.versewallpaper.data.VerseItem
+import church.rlcf.versewallpaper.data.WallpaperCatalog
+import church.rlcf.versewallpaper.widget.SelahWidgetProvider
 
 object WallpaperSyncRunner {
 
@@ -15,21 +16,25 @@ object WallpaperSyncRunner {
         state: UserPrefsState,
         verse: VerseItem,
     ) {
-        val pkgManager = PlanPackageManager(context)
-        val renderer = VerseWallpaperRenderer(context, pkgManager)
-        val bitmap = renderer.renderForDevice(
-            planId = state.selectedPlan,
-            verse = verse,
-            appearance = AppearanceSettings(
-                scrimOpacity = state.scrimOpacity,
-                fontScale = state.fontScale,
-            ),
-        )
-        try {
-            WallpaperApplier(context).applyBitmap(bitmap, state.target)
-            prefs.recordApplied(verse.id)
-        } finally {
-            bitmap.recycle()
+        if (state.outputMode == OutputMode.WALLPAPER_ONLY || state.outputMode == OutputMode.BOTH) {
+            val catalog = WallpaperCatalog(context)
+            val renderer = VerseWallpaperRenderer(context, catalog)
+            val bitmap = renderer.renderForDevice(
+                backdropId = state.selectedBackdropId,
+                verse = verse,
+                style = state.style,
+            )
+            try {
+                WallpaperApplier(context).applyBitmap(bitmap, state.target)
+            } finally {
+                bitmap.recycle()
+            }
         }
+
+        if (state.outputMode == OutputMode.WIDGET_ONLY || state.outputMode == OutputMode.BOTH) {
+            SelahWidgetProvider.updateAllWidgets(context)
+        }
+
+        prefs.recordApplied(verse.id)
     }
 }

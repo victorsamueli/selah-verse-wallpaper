@@ -21,7 +21,10 @@ class SundaySafetyWorker(
         val state = prefs.current()
         if (!state.autoSwitchEnabled) return Result.success()
 
-        val currentVerse = VerseRepository(applicationContext).getCurrentVerse(state.selectedPlan)
+        val currentVerse = VerseRepository(applicationContext).getActiveVerse(
+            listId = state.selectedListId,
+            pinnedVerseId = state.pinnedVerseId,
+        )
         if (state.lastAppliedVerseId != currentVerse.id) {
             WallpaperSyncRunner.applyVerseAndRecord(applicationContext, prefs, state, currentVerse)
         }

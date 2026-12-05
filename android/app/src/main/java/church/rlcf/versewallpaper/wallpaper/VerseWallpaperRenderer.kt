@@ -2,37 +2,30 @@ package church.rlcf.versewallpaper.wallpaper
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
-import android.graphics.Typeface
-import android.text.Layout
-import android.text.StaticLayout
-import android.text.TextPaint
-import church.rlcf.versewallpaper.data.AppearanceSettings
-import church.rlcf.versewallpaper.data.PlanId
-import church.rlcf.versewallpaper.data.PlanPackageManager
+import church.rlcf.versewallpaper.data.StudioStyle
 import church.rlcf.versewallpaper.data.VerseItem
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.util.Locale
+import church.rlcf.versewallpaper.data.WallpaperCatalog
 import kotlin.math.max
 import kotlin.math.roundToInt
 
 class VerseWallpaperRenderer(
     private val context: Context,
-    private val packageManager: PlanPackageManager,
+    private val catalog: WallpaperCatalog,
 ) {
 
     fun renderForDevice(
-        planId: PlanId,
+        backdropId: String?,
         verse: VerseItem,
-        appearance: AppearanceSettings,
+        style: StudioStyle,
         targetWidth: Int = defaultRenderWidth(),
         targetHeight: Int = defaultRenderHeight(),
     ): Bitmap {
@@ -42,47 +35,67 @@ class VerseWallpaperRenderer(
         val output = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(output)
 
-        val backdrop = loadBackdropBitmap(planId, verse.assetFileName)
-        if (backdrop != null) {
-            drawCenterCropped(canvas, backdrop, width, height)
-            backdrop.recycle()
+        val item = catalog.resolveBackdrop(backdropId)
+        val rawBackdrop = catalog.loadBitmap(item, maxDim = max(width, height))
+
+        if (rawBackdrop != null) {
+            val cropped = cropToSize(rawBackdrop, width, height)
+            rawBackdrop.recycle()
+
+            val blurred = if (style.blurRadius >= 1f) {
+                StackBlurHelper.blur(cropped, style.blurRadius.roundToInt()).also {
+                    cropped.recycle()
+                }
+            } else {
+                cropped
+            }
+
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+            if (style.brightness != 0f) {
+                val shift = style.brightness * 255f
+                paint.colorFilter = ColorMatrixColorFilter(
+                    ColorMatrix(
+                        floatArrayOf(
+                            1f, 0f, 0f, 0f, shift,
+                            0f, 1f, 0f, 0f, shift,
+                            0f, 0f, 1f, 0f, shift,
+                            0f, 0f, 0f, 1f, 0f,
+                        )
+                    )
+                )
+            }
+            canvas.drawBitmap(blurred, 0f, 0f, paint)
+            blurred.recycle()
         } else {
             drawFallbackCosmosGradient(canvas, width, height)
         }
 
-        drawSafeZoneScrim(canvas, width, height, appearance.scrimOpacity)
-        drawVerseOverlay(canvas, width, height, verse, appearance.fontScale)
+        drawHueAndScrim(canvas, width, height, style.hueColorArgb, style.scrimOpacity, style.verticalZone.topFraction, style.verticalZone.bottomFraction)
+
+        val horizontalMargin = width * 0.10f
+        val safeBounds = RectF(
+            horizontalMargin,
+            height * style.verticalZone.topFraction,
+            width - horizontalMargin,
+            height * style.verticalZone.bottomFraction,
+        )
+        VerseTextLayoutHelper.drawVerseBlock(
+            canvas = canvas,
+            bounds = safeBounds,
+            verse = verse,
+            style = style,
+            baseBodySizePx = width * 0.060f,
+            minBodySizePx = width * 0.032f,
+        )
         return output
     }
 
-    private fun defaultRenderWidth(): Int {
-        val dm = context.resources.displayMetrics
-        return max(1080, dm.widthPixels)
-    }
+    private fun defaultRenderWidth(): Int = max(1080, context.resources.displayMetrics.widthPixels)
+    private fun defaultRenderHeight(): Int = max(1920, context.resources.displayMetrics.heightPixels)
 
-    private fun defaultRenderHeight(): Int {
-        val dm = context.resources.displayMetrics
-        return max(1920, dm.heightPixels)
-    }
-
-    private fun loadBackdropBitmap(
-        planId: PlanId,
-        assetFileName: String,
-    ): Bitmap? {
-        val localFile = packageManager.resolveBackdropFile(planId, assetFileName)
-        val opts = BitmapFactory.Options().apply { inPreferredConfig = Bitmap.Config.ARGB_8888 }
-        return if (localFile != null) {
-            BitmapFactory.decodeFile(localFile.absolutePath, opts)
-        } else {
-            runCatching {
-                context.assets.open("starter_backdrop.webp").use { stream ->
-                    BitmapFactory.decodeStream(stream, null, opts)
-                }
-            }.getOrNull()
-        }
-    }
-
-    private fun drawCenterCropped(canvas: Canvas, src: Bitmap, dstW: Int, dstH: Int) {
+    private fun cropToSize(src: Bitmap, dstW: Int, dstH: Int): Bitmap {
+        val cropped = Bitmap.createBitmap(dstW, dstH, Bitmap.Config.ARGB_8888)
+        val c = Canvas(cropped)
         val srcRatio = src.width.toFloat() / src.height.toFloat()
         val dstRatio = dstW.toFloat() / dstH.toFloat()
         val srcRect = if (srcRatio > dstRatio) {
@@ -94,9 +107,9 @@ class VerseWallpaperRenderer(
             val top = ((src.height - cropH) / 2).coerceAtLeast(0)
             Rect(0, top, src.width, top + cropH)
         }
-        val dstRect = RectF(0f, 0f, dstW.toFloat(), dstH.toFloat())
         val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-        canvas.drawBitmap(src, srcRect, dstRect, paint)
+        c.drawBitmap(src, srcRect, RectF(0f, 0f, dstW.toFloat(), dstH.toFloat()), paint)
+        return cropped
     }
 
     private fun drawFallbackCosmosGradient(canvas: Canvas, width: Int, height: Int) {
@@ -115,150 +128,34 @@ class VerseWallpaperRenderer(
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint)
     }
 
-    private fun drawSafeZoneScrim(canvas: Canvas, width: Int, height: Int, scrimOpacity: Float) {
-        val alphaEdge = (scrimOpacity * 0.35f * 255).roundToInt().coerceIn(0, 255)
+    private fun drawHueAndScrim(
+        canvas: Canvas,
+        width: Int,
+        height: Int,
+        hueColorArgb: Int,
+        scrimOpacity: Float,
+        topFrac: Float,
+        bottomFrac: Float,
+    ) {
+        if (scrimOpacity <= 0.01f) return
+        val r = Color.red(hueColorArgb)
+        val g = Color.green(hueColorArgb)
+        val b = Color.blue(hueColorArgb)
+        val alphaEdge = (scrimOpacity * 0.40f * 255).roundToInt().coerceIn(0, 255)
         val alphaMid = (scrimOpacity * 255).roundToInt().coerceIn(0, 255)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             shader = LinearGradient(
                 0f, 0f, 0f, height.toFloat(),
                 intArrayOf(
-                    Color.argb(alphaEdge, 4, 7, 16),
-                    Color.argb(alphaMid, 5, 9, 20),
-                    Color.argb(alphaMid, 5, 9, 20),
-                    Color.argb(alphaEdge, 4, 7, 16),
+                    Color.argb(alphaEdge, r, g, b),
+                    Color.argb(alphaMid, r, g, b),
+                    Color.argb(alphaMid, r, g, b),
+                    Color.argb(alphaEdge, r, g, b),
                 ),
-                floatArrayOf(0f, 0.25f, 0.62f, 1f),
+                floatArrayOf(0f, topFrac.coerceIn(0.05f, 0.45f), bottomFrac.coerceIn(0.55f, 0.95f), 1f),
                 Shader.TileMode.CLAMP,
             )
         }
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint)
-    }
-
-    private fun drawVerseOverlay(
-        canvas: Canvas,
-        width: Int,
-        height: Int,
-        verse: VerseItem,
-        fontScale: Float,
-    ) {
-        // Reserve top 27% for lock-screen clock and bottom 40% for home-screen icons / lock shortcuts
-        val safeTop = height * 0.27f
-        val safeBottom = height * 0.60f
-        val safeHeight = safeBottom - safeTop
-        val horizontalMargin = width * 0.10f
-        val maxTextWidth = (width - horizontalMargin * 2f).roundToInt()
-
-        val sansMedium = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-        val sansRegular = Typeface.create("sans-serif", Typeface.NORMAL)
-
-        val badgeLabel = formatBadgeText(verse)
-        val badgeTextSize = width * 0.027f * fontScale.coerceAtMost(1.15f)
-        val badgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.argb(235, 240, 244, 255)
-            textSize = badgeTextSize
-            typeface = sansMedium
-            letterSpacing = 0.12f
-            textAlign = Paint.Align.CENTER
-        }
-
-        val refText = "${verse.reference}  ·  ${verse.translation}"
-        val refPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.argb(225, 224, 232, 252)
-            textSize = width * 0.036f * fontScale.coerceAtMost(1.2f)
-            typeface = sansMedium
-            letterSpacing = 0.04f
-            textAlign = Paint.Align.CENTER
-            setShadowLayer(8f, 0f, 2f, Color.argb(160, 0, 0, 0))
-        }
-
-        // Auto-fit verse body size inside safe center band
-        var bodySize = width * 0.062f * fontScale
-        val minBodySize = width * 0.036f
-        lateinit var bodyLayout: StaticLayout
-        val bodyPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.WHITE
-            typeface = sansRegular
-            setShadowLayer(14f, 0f, 3f, Color.argb(190, 0, 0, 0))
-        }
-
-        val badgeHeight = badgeTextSize * 2.2f
-        val dividerHeight = height * 0.022f
-        val refHeight = refPaint.textSize * 1.8f
-        val maxBodyHeight = safeHeight - badgeHeight - dividerHeight - refHeight - (height * 0.045f)
-
-        while (bodySize >= minBodySize) {
-            bodyPaint.textSize = bodySize
-            bodyLayout = StaticLayout.Builder.obtain(
-                "“${verse.text}”",
-                0,
-                verse.text.length + 2,
-                bodyPaint,
-                maxTextWidth,
-            )
-                .setAlignment(Layout.Alignment.ALIGN_CENTER)
-                .setLineSpacing(0f, 1.24f)
-                .setIncludePad(false)
-                .build()
-
-            if (bodyLayout.height <= maxBodyHeight) break
-            bodySize *= 0.92f
-        }
-
-        val gapAfterBadge = height * 0.026f
-        val gapBeforeRef = height * 0.028f
-        val totalContentHeight = badgeHeight + gapAfterBadge + bodyLayout.height + gapBeforeRef + refHeight
-        var cursorY = safeTop + (safeHeight - totalContentHeight) / 2f
-
-        // 1. Pill Badge (PROMISE / COMMAND + Date)
-        val badgeTextWidth = badgePaint.measureText(badgeLabel)
-        val pillPadX = width * 0.042f
-        val pillRect = RectF(
-            width / 2f - badgeTextWidth / 2f - pillPadX,
-            cursorY,
-            width / 2f + badgeTextWidth / 2f + pillPadX,
-            cursorY + badgeHeight,
-        )
-        val isPromise = verse.verseType.equals("PRO", ignoreCase = true)
-        val pillFill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = if (isPromise) Color.argb(120, 52, 92, 178) else Color.argb(120, 142, 88, 38)
-        }
-        val pillStroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeWidth = 2f
-            color = Color.argb(140, 255, 255, 255)
-        }
-        canvas.drawRoundRect(pillRect, badgeHeight / 2f, badgeHeight / 2f, pillFill)
-        canvas.drawRoundRect(pillRect, badgeHeight / 2f, badgeHeight / 2f, pillStroke)
-
-        val badgeBaseline = pillRect.centerY() - (badgePaint.descent() + badgePaint.ascent()) / 2f
-        canvas.drawText(badgeLabel, width / 2f, badgeBaseline, badgePaint)
-        cursorY += badgeHeight + gapAfterBadge
-
-        // 2. Centered Verse Text
-        canvas.save()
-        canvas.translate(horizontalMargin, cursorY)
-        bodyLayout.draw(canvas)
-        canvas.restore()
-        cursorY += bodyLayout.height + gapBeforeRef
-
-        // 3. Subtle Accent Divider + Reference
-        val dividerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.argb(150, 255, 255, 255)
-            strokeWidth = 3f
-            strokeCap = Paint.Cap.ROUND
-        }
-        val dividerHalfW = width * 0.065f
-        canvas.drawLine(width / 2f - dividerHalfW, cursorY, width / 2f + dividerHalfW, cursorY, dividerPaint)
-
-        val refY = cursorY + height * 0.032f
-        canvas.drawText(refText, width / 2f, refY, refPaint)
-    }
-
-    private fun formatBadgeText(verse: VerseItem): String {
-        val dateLabel = runCatching {
-            val d = LocalDate.parse(verse.date)
-            d.format(DateTimeFormatter.ofPattern("MMM d", Locale.ENGLISH)).uppercase(Locale.ENGLISH)
-        }.getOrDefault(verse.date)
-        return "${verse.typeLabel}  ·  $dateLabel"
     }
 }

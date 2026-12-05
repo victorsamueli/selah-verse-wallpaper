@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Selah</string>
+    <string name="widget_description">Displays your active weekly or custom Scripture verse cleanly on your Home Screen.</string>
 </resources>

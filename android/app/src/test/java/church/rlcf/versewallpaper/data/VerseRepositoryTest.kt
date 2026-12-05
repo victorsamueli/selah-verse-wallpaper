@@ -16,12 +16,14 @@ class VerseRepositoryTest {
     fun `matches exact sunday date in 2026`() {
         val result = VerseRepository.resolveVerseForDate(sampleVerses, LocalDate.of(2026, 1, 11))
         assertEquals("v2", result.id)
+        assertEquals("COMMAND · WEEK 2", result.weekBadgeText)
     }
 
     @Test
     fun `matches mid-week date to previous sunday`() {
         val result = VerseRepository.resolveVerseForDate(sampleVerses, LocalDate.of(2026, 1, 9))
         assertEquals("v1", result.id)
+        assertEquals("PROMISE · WEEK 1", result.weekBadgeText)
     }
 
     @Test
@@ -31,8 +33,14 @@ class VerseRepositoryTest {
     }
 
     @Test
-    fun `wraps cleanly in 2027`() {
-        val result = VerseRepository.resolveVerseForDate(sampleVerses, LocalDate.of(2027, 1, 10))
-        assertEquals("v2", result.id)
+    fun `custom list rotates by week of year`() {
+        val custom = listOf(
+            VerseItem("c1", 1, text = "Custom 1", reference = "John 1:1"),
+            VerseItem("c2", 2, text = "Custom 2", reference = "John 1:2"),
+        )
+        val week1 = VerseRepository.resolveVerseForDate(custom, LocalDate.of(2026, 1, 4), isCustom = true)
+        val week2 = VerseRepository.resolveVerseForDate(custom, LocalDate.of(2026, 1, 11), isCustom = true)
+        assertEquals("c1", week1.id)
+        assertEquals("c2", week2.id)
     }
 }

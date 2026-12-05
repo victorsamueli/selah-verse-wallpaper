@@ -1,26 +1,23 @@
-# Selah — Weekly Scripture Wallpapers
+# Selah — Scripture Wallpaper & Widget Studio
 
-A minimal, offline-first Android utility app that updates your **Lock Screen**, **Home Screen**, or **Both** every **Sunday at 12:00 AM** with weekly Bible memory verses from the [2026 RLCF Memory Verses Plan](https://rlcf.church/memory-verses/plan/2026/).
+An offline-first Android utility app that brings weekly Bible memory verses and your own custom scripture lists to your **Lock Screen**, **Home Screen**, or a **Home Screen Widget** every **Sunday at 12:00 AM**.
 
-## Features
-- **All Three 2026 RLCF Plans**: Switch between **Adults & Youth (52)**, **Primary (48)**, and **Preschool (52)** plans.
-- **152 AI-Generated HD 9:16 Cosmos & Landscape Artworks**: Stored cleanly in this repository (`wallpapers/`) and packaged into per-plan offline ZIPs (`packages/`).
-- **On-Device Typography Composition**: Clean modern sans-serif verse overlay with `PROMISE` / `COMMAND` badges, customizable background scrim & font size, and top/bottom lock-screen clock safe zones.
-- **Dual-Target Wallpaper Engine**: Apply to Lock Screen, Home Screen, or Both identically via Android `WallpaperManager`.
-- **Sunday 12:00 AM Auto-Switch**: `AlarmManager` exact-alarm scheduling backed by `WorkManager` and boot/timezone receivers.
+## Features (v2.0.0)
+- **12 Bundled AI Cosmos & Landscape Wallpapers + Custom Photos**: 12 high-resolution `1080×1920` WebP backdrops included offline inside the APK, plus Android Photo Picker support to import your own wallpapers and optional GitHub extra gallery packs.
+- **Live 5-Icon Studio Editor**:
+  - **Fonts (`Tt`)**: Modern Sans, Editorial Serif, Bold Display, Minimal Mono, Airy Light
+  - **Typography (`AA`)**: Left / Center / Right / Justified alignment, Line Height & Letter Spacing steppers, Font Size slider
+  - **Backdrop & Position**: Backdrop picker, vertical placement (`Top`, `Mid`, `Center`, `Lower`), and **Week Number** badge (`PROMISE · WEEK 1` / `WEEK 1`)
+  - **Color & Opacity**: Text color swatches, text opacity, and widget card opacity
+  - **Adjust**: Background Brightness, pure-Kotlin StackBlur (`0–25`), Dark Hue/Tint swatches, and Scrim Darkness
+- **Unified Verse Lists & CSV/TSV Import**: Built-in 2026 RLCF plans (`Adults & Youth`, `Primary`, `Preschool`) alongside user-created lists (`verse`, `reference`, `tags`) imported from `.csv` / `.tsv` files or added in-app with tag filtering.
+- **Dual Output Modes**: Run as **Wallpaper Only**, **Widget Only**, or **Both**, with a resizable frosted **Selah Home Screen Widget** (`4×2` default, no background photo inside the widget) and Sunday 12:00 AM `AlarmManager` + `WorkManager` automation.
 
-## Repository Structure
-- `android/` — Kotlin + Jetpack Compose Material 3 Android app (`minSdk 26`, `targetSdk 35`)
-- `tools/` — Python scripts for fetching RLCF verse JSON and packaging WebP wallpaper bundles
-- `wallpapers/` — Optimized 1080×1920 WebP background artworks organized by plan (`adult/`, `primary/`, `preschool/`)
-- `packages/` — Pre-built plan ZIP archives (`adult-2026.zip`, `primary-2026.zip`, `preschool-2026.zip`) downloaded by the app
-
-## Configuration
-`ASSET_BASE_URL` in `android/gradle.properties` points to `https://raw.githubusercontent.com/victorsamueli/selah-verse-wallpaper/main`.
+## Download & Install
+Download the latest APK from [GitHub Releases](https://github.com/victorsamueli/selah-verse-wallpaper/releases).
 
 ## Building
 ```bash
 cd android
-./gradlew testDebugUnitTest
-./gradlew assembleDebug
+./gradlew testDebugUnitTest assembleDebug
 ```
