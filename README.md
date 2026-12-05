@@ -1,4 +1,4 @@
-# RLCF Verse Wallpaper (2026)
+# Selah — Weekly Scripture Wallpapers
 
 A minimal, offline-first Android utility app that updates your **Lock Screen**, **Home Screen**, or **Both** every **Sunday at 12:00 AM** with weekly Bible memory verses from the [2026 RLCF Memory Verses Plan](https://rlcf.church/memory-verses/plan/2026/).
 
@@ -16,7 +16,7 @@ A minimal, offline-first Android utility app that updates your **Lock Screen**, 
 - `packages/` — Pre-built plan ZIP archives (`adult-2026.zip`, `primary-2026.zip`, `preschool-2026.zip`) downloaded by the app
 
 ## Configuration
-Set `ASSET_BASE_URL` in `android/gradle.properties` to point to your public GitHub repository raw URL (for example: `https://raw.githubusercontent.com/<your-username>/<your-repo>/main`).
+`ASSET_BASE_URL` in `android/gradle.properties` points to `https://raw.githubusercontent.com/victorsamueli/selah-verse-wallpaper/main`.
 
 ## Building
 ```bash

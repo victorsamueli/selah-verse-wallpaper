@@ -72,7 +72,7 @@ private fun RlcfWallpaperApp(viewModel: MainViewModel) {
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("RLCF Verse Wallpaper") },
+                title = { Text("Selah") },
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },

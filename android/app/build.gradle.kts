@@ -5,7 +5,7 @@ plugins {
 }
 
 val assetBaseUrl = providers.gradleProperty("ASSET_BASE_URL")
-    .getOrElse("https://raw.githubusercontent.com/YOUR_GITHUB_USERNAME/rlcf-verse-wallpapers/main")
+    .getOrElse("https://raw.githubusercontent.com/victorsamueli/selah-verse-wallpaper/main")
 
 android {
     namespace = "church.rlcf.versewallpaper"
