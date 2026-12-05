@@ -1,0 +1,267 @@
+{
+  "planId": "preschool",
+  "year": 2026,
+  "count": 52,
+  "files": [
+    {
+      "file": "01_2026-01-04_matthew_6_34.webp",
+      "sha256": "0771dc91150348f8ce104bc00f47b52cc96bddfd5b5a47f9e024d33c1cc1a7e3",
+      "bytes": 140624
+    },
+    {
+      "file": "02_2026-01-11_matthew_7_1.webp",
+      "sha256": "358627763eca388bc3b433d9891cac981764446253f5134c85ad80b342e27508",
+      "bytes": 213094
+    },
+    {
+      "file": "03_2026-01-18_matthew_7_7.webp",
+      "sha256": "9d6a305418ba231d89a88b20ae13280a3dd6e206bef0d6893a2099dfb9238098",
+      "bytes": 282422
+    },
+    {
+      "file": "04_2026-01-25_matthew_7_12.webp",
+      "sha256": "3e9a262856a1a2f010a26581c10f703c273859ad01c1c2b5187d21a820edf048",
+      "bytes": 146166
+    },
+    {
+      "file": "05_2026-02-01_matthew_7_14.webp",
+      "sha256": "18fd778daf4e7ac10b94b588fd6290906420a82a9649dcf8eb30d5469d687e24",
+      "bytes": 135514
+    },
+    {
+      "file": "06_2026-02-08_matthew_7_16.webp",
+      "sha256": "2a615f7ca2fc771143331a9d2ecbcbdf0df38692ac5b55cbf834625b8ee1e581",
+      "bytes": 179514
+    },
+    {
+      "file": "07_2026-02-15_matthew_7_21a.webp",
+      "sha256": "f9e649e7fa0bfc0c8ac09e14ebb8585a8770a14e820e82091d8c530ab744c5c1",
+      "bytes": 203106
+    },
+    {
+      "file": "08_2026-02-22_matthew_7_21b.webp",
+      "sha256": "8dce9f42bd9b264c7b2a28d3e8b9eebcd85aff2d4f2a5f9874c2a3d5eca9d23b",
+      "bytes": 239228
+    },
+    {
+      "file": "09_2026-03-01_matthew_8_3.webp",
+      "sha256": "91b89fbc9117412ad1afb60ed8d49b1a386fac1b3dcba07827ec3e231b79e008",
+      "bytes": 69974
+    },
+    {
+      "file": "10_2026-03-08_matthew_8_26a.webp",
+      "sha256": "4cbd08b0163082a713648a0b47b2ccb45e8ca765db073a7eb7048fc141282e55",
+      "bytes": 138316
+    },
+    {
+      "file": "11_2026-03-15_matthew_8_26b.webp",
+      "sha256": "d0bffb1121bf8677fb3802d3006b0fff01b610fe5fcaa1c47c874f75011415e7",
+      "bytes": 85496
+    },
+    {
+      "file": "12_2026-03-22_matthew_9_2.webp",
+      "sha256": "0515fdc73a37d5d08e3c0a85cc8327045b9e6e4e7b74fc9573c5f0128d1263cc",
+      "bytes": 212056
+    },
+    {
+      "file": "13_2026-03-29_matthew_9_13a.webp",
+      "sha256": "0771dc91150348f8ce104bc00f47b52cc96bddfd5b5a47f9e024d33c1cc1a7e3",
+      "bytes": 140624
+    },
+    {
+      "file": "14_2026-04-05_matthew_9_13b.webp",
+      "sha256": "358627763eca388bc3b433d9891cac981764446253f5134c85ad80b342e27508",
+      "bytes": 213094
+    },
+    {
+      "file": "15_2026-04-12_matthew_9_22.webp",
+      "sha256": "9d6a305418ba231d89a88b20ae13280a3dd6e206bef0d6893a2099dfb9238098",
+      "bytes": 282422
+    },
+    {
+      "file": "16_2026-04-19_matthew_9_28.webp",
+      "sha256": "3e9a262856a1a2f010a26581c10f703c273859ad01c1c2b5187d21a820edf048",
+      "bytes": 146166
+    },
+    {
+      "file": "17_2026-04-26_matthew_9_38.webp",
+      "sha256": "18fd778daf4e7ac10b94b588fd6290906420a82a9649dcf8eb30d5469d687e24",
+      "bytes": 135514
+    },
+    {
+      "file": "18_2026-05-03_matthew_10_8.webp",
+      "sha256": "2a615f7ca2fc771143331a9d2ecbcbdf0df38692ac5b55cbf834625b8ee1e581",
+      "bytes": 179514
+    },
+    {
+      "file": "19_2026-05-10_matthew_10_22.webp",
+      "sha256": "f9e649e7fa0bfc0c8ac09e14ebb8585a8770a14e820e82091d8c530ab744c5c1",
+      "bytes": 203106
+    },
+    {
+      "file": "20_2026-05-17_matthew_10_28a.webp",
+      "sha256": "8dce9f42bd9b264c7b2a28d3e8b9eebcd85aff2d4f2a5f9874c2a3d5eca9d23b",
+      "bytes": 239228
+    },
+    {
+      "file": "21_2026-05-24_matthew_10_28b.webp",
+      "sha256": "91b89fbc9117412ad1afb60ed8d49b1a386fac1b3dcba07827ec3e231b79e008",
+      "bytes": 69974
+    },
+    {
+      "file": "22_2026-05-31_matthew_10_32.webp",
+      "sha256": "4cbd08b0163082a713648a0b47b2ccb45e8ca765db073a7eb7048fc141282e55",
+      "bytes": 138316
+    },
+    {
+      "file": "23_2026-06-07_matthew_10_37.webp",
+      "sha256": "d0bffb1121bf8677fb3802d3006b0fff01b610fe5fcaa1c47c874f75011415e7",
+      "bytes": 85496
+    },
+    {
+      "file": "24_2026-06-14_matthew_10_38.webp",
+      "sha256": "0515fdc73a37d5d08e3c0a85cc8327045b9e6e4e7b74fc9573c5f0128d1263cc",
+      "bytes": 212056
+    },
+    {
+      "file": "25_2026-06-21_matthew_10_39.webp",
+      "sha256": "0771dc91150348f8ce104bc00f47b52cc96bddfd5b5a47f9e024d33c1cc1a7e3",
+      "bytes": 140624
+    },
+    {
+      "file": "26_2026-06-28_matthew_10_41.webp",
+      "sha256": "358627763eca388bc3b433d9891cac981764446253f5134c85ad80b342e27508",
+      "bytes": 213094
+    },
+    {
+      "file": "27_2026-07-05_matthew_10_42.webp",
+      "sha256": "9d6a305418ba231d89a88b20ae13280a3dd6e206bef0d6893a2099dfb9238098",
+      "bytes": 282422
+    },
+    {
+      "file": "28_2026-07-12_matthew_11_6.webp",
+      "sha256": "3e9a262856a1a2f010a26581c10f703c273859ad01c1c2b5187d21a820edf048",
+      "bytes": 146166
+    },
+    {
+      "file": "29_2026-07-19_matthew_11_25.webp",
+      "sha256": "18fd778daf4e7ac10b94b588fd6290906420a82a9649dcf8eb30d5469d687e24",
+      "bytes": 135514
+    },
+    {
+      "file": "30_2026-07-26_matthew_11_28.webp",
+      "sha256": "2a615f7ca2fc771143331a9d2ecbcbdf0df38692ac5b55cbf834625b8ee1e581",
+      "bytes": 179514
+    },
+    {
+      "file": "31_2026-08-02_matthew_11_30.webp",
+      "sha256": "f9e649e7fa0bfc0c8ac09e14ebb8585a8770a14e820e82091d8c530ab744c5c1",
+      "bytes": 203106
+    },
+    {
+      "file": "32_2026-08-09_matthew_12_20.webp",
+      "sha256": "8dce9f42bd9b264c7b2a28d3e8b9eebcd85aff2d4f2a5f9874c2a3d5eca9d23b",
+      "bytes": 239228
+    },
+    {
+      "file": "33_2026-08-16_matthew_12_36.webp",
+      "sha256": "91b89fbc9117412ad1afb60ed8d49b1a386fac1b3dcba07827ec3e231b79e008",
+      "bytes": 69974
+    },
+    {
+      "file": "34_2026-08-23_matthew_12_50.webp",
+      "sha256": "4cbd08b0163082a713648a0b47b2ccb45e8ca765db073a7eb7048fc141282e55",
+      "bytes": 138316
+    },
+    {
+      "file": "35_2026-08-30_matthew_13_12.webp",
+      "sha256": "d0bffb1121bf8677fb3802d3006b0fff01b610fe5fcaa1c47c874f75011415e7",
+      "bytes": 85496
+    },
+    {
+      "file": "36_2026-09-06_matthew_13_16.webp",
+      "sha256": "0515fdc73a37d5d08e3c0a85cc8327045b9e6e4e7b74fc9573c5f0128d1263cc",
+      "bytes": 212056
+    },
+    {
+      "file": "37_2026-09-13_matthew_13_22.webp",
+      "sha256": "0771dc91150348f8ce104bc00f47b52cc96bddfd5b5a47f9e024d33c1cc1a7e3",
+      "bytes": 140624
+    },
+    {
+      "file": "38_2026-09-20_matthew_13_58.webp",
+      "sha256": "358627763eca388bc3b433d9891cac981764446253f5134c85ad80b342e27508",
+      "bytes": 213094
+    },
+    {
+      "file": "39_2026-09-27_matthew_14_23.webp",
+      "sha256": "9d6a305418ba231d89a88b20ae13280a3dd6e206bef0d6893a2099dfb9238098",
+      "bytes": 282422
+    },
+    {
+      "file": "40_2026-10-04_matthew_14_31.webp",
+      "sha256": "3e9a262856a1a2f010a26581c10f703c273859ad01c1c2b5187d21a820edf048",
+      "bytes": 146166
+    },
+    {
+      "file": "41_2026-10-11_matthew_15_13.webp",
+      "sha256": "18fd778daf4e7ac10b94b588fd6290906420a82a9649dcf8eb30d5469d687e24",
+      "bytes": 135514
+    },
+    {
+      "file": "42_2026-10-18_matthew_15_27.webp",
+      "sha256": "2a615f7ca2fc771143331a9d2ecbcbdf0df38692ac5b55cbf834625b8ee1e581",
+      "bytes": 179514
+    },
+    {
+      "file": "43_2026-10-25_matthew_15_32.webp",
+      "sha256": "f9e649e7fa0bfc0c8ac09e14ebb8585a8770a14e820e82091d8c530ab744c5c1",
+      "bytes": 203106
+    },
+    {
+      "file": "44_2026-11-01_matthew_16_15.webp",
+      "sha256": "8dce9f42bd9b264c7b2a28d3e8b9eebcd85aff2d4f2a5f9874c2a3d5eca9d23b",
+      "bytes": 239228
+    },
+    {
+      "file": "45_2026-11-08_matthew_16_16.webp",
+      "sha256": "91b89fbc9117412ad1afb60ed8d49b1a386fac1b3dcba07827ec3e231b79e008",
+      "bytes": 69974
+    },
+    {
+      "file": "46_2026-11-15_matthew_16_18.webp",
+      "sha256": "4cbd08b0163082a713648a0b47b2ccb45e8ca765db073a7eb7048fc141282e55",
+      "bytes": 138316
+    },
+    {
+      "file": "47_2026-11-22_matthew_16_23.webp",
+      "sha256": "d0bffb1121bf8677fb3802d3006b0fff01b610fe5fcaa1c47c874f75011415e7",
+      "bytes": 85496
+    },
+    {
+      "file": "48_2026-11-29_matthew_17_21.webp",
+      "sha256": "0515fdc73a37d5d08e3c0a85cc8327045b9e6e4e7b74fc9573c5f0128d1263cc",
+      "bytes": 212056
+    },
+    {
+      "file": "49_2026-12-06_matthew_18_4.webp",
+      "sha256": "0771dc91150348f8ce104bc00f47b52cc96bddfd5b5a47f9e024d33c1cc1a7e3",
+      "bytes": 140624
+    },
+    {
+      "file": "50_2026-12-13_matthew_18_5.webp",
+      "sha256": "358627763eca388bc3b433d9891cac981764446253f5134c85ad80b342e27508",
+      "bytes": 213094
+    },
+    {
+      "file": "51_2026-12-20_matthew_18_7.webp",
+      "sha256": "9d6a305418ba231d89a88b20ae13280a3dd6e206bef0d6893a2099dfb9238098",
+      "bytes": 282422
+    },
+    {
+      "file": "52_2026-12-27_matthew_18_10.webp",
+      "sha256": "3e9a262856a1a2f010a26581c10f703c273859ad01c1c2b5187d21a820edf048",
+      "bytes": 146166
+    }
+  ]
+}

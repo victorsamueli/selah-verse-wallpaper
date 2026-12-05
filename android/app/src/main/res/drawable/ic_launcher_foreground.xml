@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Minimalist open scripture + star motif -->
+    <path
+        android:fillColor="#F0C674"
+        android:pathData="M54,24 L56.2,30.8 L63,33 L56.2,35.2 L54,42 L51.8,35.2 L45,33 L51.8,30.8 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M31,46 C39,46 47,48 54,52 C61,48 69,46 77,46 L77,74 C69,74 61,76 54,80 C47,76 39,74 31,74 Z" />
+    <path
+        android:fillColor="#9BB6FF"
+        android:pathData="M53,52 L55,52 L55,79 L53,79 Z" />
+</vector>

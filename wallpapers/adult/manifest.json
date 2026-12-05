@@ -1,0 +1,267 @@
+{
+  "planId": "adult",
+  "year": 2026,
+  "count": 52,
+  "files": [
+    {
+      "file": "01_2026-01-04_deuteronomy_30_11.webp",
+      "sha256": "5e1acc5149440bdc3bf838191a310333ca6ca8b27a6d86405a765788dbe88b04",
+      "bytes": 84876
+    },
+    {
+      "file": "02_2026-01-11_psalm_66_18.webp",
+      "sha256": "082ba2b470000ffdef0f314c464993fd44aa07efa1997ad62c9d77298e0cf759",
+      "bytes": 164536
+    },
+    {
+      "file": "03_2026-01-18_joshua_21_45.webp",
+      "sha256": "686e8f50a5dba56c90e015fa2ac43e7752b851c7a6c0f4a0a02b0f6d7d7af888",
+      "bytes": 97278
+    },
+    {
+      "file": "04_2026-01-25_psalm_20_7.webp",
+      "sha256": "8ae3c1335609d972b7fd7f79aa47afd3d90b7151034878daa0b8dd0f581c4097",
+      "bytes": 234836
+    },
+    {
+      "file": "05_2026-02-01_proverbs_29_23.webp",
+      "sha256": "467b325590096cb580acb125bc3ced7abdf411ee225b264a320e7351c0d3f400",
+      "bytes": 172454
+    },
+    {
+      "file": "06_2026-02-08_psalm_96_9.webp",
+      "sha256": "358627763eca388bc3b433d9891cac981764446253f5134c85ad80b342e27508",
+      "bytes": 213094
+    },
+    {
+      "file": "07_2026-02-15_isaiah_40_31.webp",
+      "sha256": "9d6a305418ba231d89a88b20ae13280a3dd6e206bef0d6893a2099dfb9238098",
+      "bytes": 282422
+    },
+    {
+      "file": "08_2026-02-22_proverbs_1_23.webp",
+      "sha256": "3e9a262856a1a2f010a26581c10f703c273859ad01c1c2b5187d21a820edf048",
+      "bytes": 146166
+    },
+    {
+      "file": "09_2026-03-01_isaiah_43_25.webp",
+      "sha256": "7edf2455acb7bf7333d86deefe7fdc93db95a3ff64d4302bb2f87d61226cca67",
+      "bytes": 247414
+    },
+    {
+      "file": "10_2026-03-08_proverbs_8_34.webp",
+      "sha256": "7328025f36b880371854ed0f8d609544f7834b7235f1ec5ae046ff4b85e83467",
+      "bytes": 325208
+    },
+    {
+      "file": "11_2026-03-15_isaiah_46_4.webp",
+      "sha256": "f9e649e7fa0bfc0c8ac09e14ebb8585a8770a14e820e82091d8c530ab744c5c1",
+      "bytes": 203106
+    },
+    {
+      "file": "12_2026-03-22_proverbs_15_1.webp",
+      "sha256": "5011cec1f49d9c234a4fee385442733d7f835be1a196a4ca65b15c3d0a7363ae",
+      "bytes": 164320
+    },
+    {
+      "file": "13_2026-03-29_jeremiah_17_7.webp",
+      "sha256": "831c2f8aa78b279e5c33cc502c04c84098194aed6948e31ff6e70894912688df",
+      "bytes": 159158
+    },
+    {
+      "file": "14_2026-04-05_jeremiah_7_23.webp",
+      "sha256": "4cbd08b0163082a713648a0b47b2ccb45e8ca765db073a7eb7048fc141282e55",
+      "bytes": 138316
+    },
+    {
+      "file": "15_2026-04-12_habakkuk_3_19.webp",
+      "sha256": "d0bffb1121bf8677fb3802d3006b0fff01b610fe5fcaa1c47c874f75011415e7",
+      "bytes": 85496
+    },
+    {
+      "file": "16_2026-04-19_isaiah_30_15.webp",
+      "sha256": "4f48cba7dc45bca94226de19338d736da01ca4fb081aee8f3feb14ec04ffa180",
+      "bytes": 210232
+    },
+    {
+      "file": "17_2026-04-26_zechariah_8_13.webp",
+      "sha256": "0771dc91150348f8ce104bc00f47b52cc96bddfd5b5a47f9e024d33c1cc1a7e3",
+      "bytes": 140624
+    },
+    {
+      "file": "18_2026-05-03_luke_6_38.webp",
+      "sha256": "288ee9a9369ab1f0646c4ef80cd41ca4e5a0f58e5c931dd55c5eb0cd341debd1",
+      "bytes": 236830
+    },
+    {
+      "file": "19_2026-05-10_malachi_4_6.webp",
+      "sha256": "9d6a305418ba231d89a88b20ae13280a3dd6e206bef0d6893a2099dfb9238098",
+      "bytes": 282422
+    },
+    {
+      "file": "20_2026-05-17_acts_3_19.webp",
+      "sha256": "3e9a262856a1a2f010a26581c10f703c273859ad01c1c2b5187d21a820edf048",
+      "bytes": 146166
+    },
+    {
+      "file": "21_2026-05-24_matthew_5_3.webp",
+      "sha256": "18fd778daf4e7ac10b94b588fd6290906420a82a9649dcf8eb30d5469d687e24",
+      "bytes": 135514
+    },
+    {
+      "file": "22_2026-05-31_romans_12_10.webp",
+      "sha256": "2a615f7ca2fc771143331a9d2ecbcbdf0df38692ac5b55cbf834625b8ee1e581",
+      "bytes": 179514
+    },
+    {
+      "file": "23_2026-06-07_matthew_6_22.webp",
+      "sha256": "86e4f8035bf772790f1dea3886cb450c59a1434f0c58c38e9352cb7503a5a213",
+      "bytes": 268044
+    },
+    {
+      "file": "24_2026-06-14_1_corinthians_6_20.webp",
+      "sha256": "8dce9f42bd9b264c7b2a28d3e8b9eebcd85aff2d4f2a5f9874c2a3d5eca9d23b",
+      "bytes": 239228
+    },
+    {
+      "file": "25_2026-06-21_mark_3_35.webp",
+      "sha256": "91b89fbc9117412ad1afb60ed8d49b1a386fac1b3dcba07827ec3e231b79e008",
+      "bytes": 69974
+    },
+    {
+      "file": "26_2026-06-28_2_corinthians_2_11.webp",
+      "sha256": "4cbd08b0163082a713648a0b47b2ccb45e8ca765db073a7eb7048fc141282e55",
+      "bytes": 138316
+    },
+    {
+      "file": "27_2026-07-05_mark_9_23.webp",
+      "sha256": "d0bffb1121bf8677fb3802d3006b0fff01b610fe5fcaa1c47c874f75011415e7",
+      "bytes": 85496
+    },
+    {
+      "file": "28_2026-07-12_galatians_5_26.webp",
+      "sha256": "0515fdc73a37d5d08e3c0a85cc8327045b9e6e4e7b74fc9573c5f0128d1263cc",
+      "bytes": 212056
+    },
+    {
+      "file": "29_2026-07-19_john_10_14_15.webp",
+      "sha256": "0771dc91150348f8ce104bc00f47b52cc96bddfd5b5a47f9e024d33c1cc1a7e3",
+      "bytes": 140624
+    },
+    {
+      "file": "30_2026-07-26_galatians_6_7.webp",
+      "sha256": "358627763eca388bc3b433d9891cac981764446253f5134c85ad80b342e27508",
+      "bytes": 213094
+    },
+    {
+      "file": "31_2026-08-02_acts_1_8.webp",
+      "sha256": "9d6a305418ba231d89a88b20ae13280a3dd6e206bef0d6893a2099dfb9238098",
+      "bytes": 282422
+    },
+    {
+      "file": "32_2026-08-09_ephesians_4_1.webp",
+      "sha256": "3e9a262856a1a2f010a26581c10f703c273859ad01c1c2b5187d21a820edf048",
+      "bytes": 146166
+    },
+    {
+      "file": "33_2026-08-16_acts_13_39.webp",
+      "sha256": "18fd778daf4e7ac10b94b588fd6290906420a82a9649dcf8eb30d5469d687e24",
+      "bytes": 135514
+    },
+    {
+      "file": "34_2026-08-23_philippians_3_18_19.webp",
+      "sha256": "2a615f7ca2fc771143331a9d2ecbcbdf0df38692ac5b55cbf834625b8ee1e581",
+      "bytes": 179514
+    },
+    {
+      "file": "35_2026-08-30_romans_8_11.webp",
+      "sha256": "f9e649e7fa0bfc0c8ac09e14ebb8585a8770a14e820e82091d8c530ab744c5c1",
+      "bytes": 203106
+    },
+    {
+      "file": "36_2026-09-06_colossians_3_2.webp",
+      "sha256": "8dce9f42bd9b264c7b2a28d3e8b9eebcd85aff2d4f2a5f9874c2a3d5eca9d23b",
+      "bytes": 239228
+    },
+    {
+      "file": "37_2026-09-13_romans_14_17.webp",
+      "sha256": "91b89fbc9117412ad1afb60ed8d49b1a386fac1b3dcba07827ec3e231b79e008",
+      "bytes": 69974
+    },
+    {
+      "file": "38_2026-09-20_colossians_3_23.webp",
+      "sha256": "4cbd08b0163082a713648a0b47b2ccb45e8ca765db073a7eb7048fc141282e55",
+      "bytes": 138316
+    },
+    {
+      "file": "39_2026-09-27_1_corinthians_15_49.webp",
+      "sha256": "d0bffb1121bf8677fb3802d3006b0fff01b610fe5fcaa1c47c874f75011415e7",
+      "bytes": 85496
+    },
+    {
+      "file": "40_2026-10-04_colossians_4_5.webp",
+      "sha256": "0515fdc73a37d5d08e3c0a85cc8327045b9e6e4e7b74fc9573c5f0128d1263cc",
+      "bytes": 212056
+    },
+    {
+      "file": "41_2026-10-11_2_corinthians_1_22.webp",
+      "sha256": "0771dc91150348f8ce104bc00f47b52cc96bddfd5b5a47f9e024d33c1cc1a7e3",
+      "bytes": 140624
+    },
+    {
+      "file": "42_2026-10-18_1_timothy_1_5.webp",
+      "sha256": "358627763eca388bc3b433d9891cac981764446253f5134c85ad80b342e27508",
+      "bytes": 213094
+    },
+    {
+      "file": "43_2026-10-25_2_corinthians_5_17.webp",
+      "sha256": "9d6a305418ba231d89a88b20ae13280a3dd6e206bef0d6893a2099dfb9238098",
+      "bytes": 282422
+    },
+    {
+      "file": "44_2026-11-01_2_timothy_2_3.webp",
+      "sha256": "3e9a262856a1a2f010a26581c10f703c273859ad01c1c2b5187d21a820edf048",
+      "bytes": 146166
+    },
+    {
+      "file": "45_2026-11-08_galatians_3_2.webp",
+      "sha256": "18fd778daf4e7ac10b94b588fd6290906420a82a9649dcf8eb30d5469d687e24",
+      "bytes": 135514
+    },
+    {
+      "file": "46_2026-11-15_hebrew_4_11.webp",
+      "sha256": "2a615f7ca2fc771143331a9d2ecbcbdf0df38692ac5b55cbf834625b8ee1e581",
+      "bytes": 179514
+    },
+    {
+      "file": "47_2026-11-22_ephesians_6_2_3.webp",
+      "sha256": "f9e649e7fa0bfc0c8ac09e14ebb8585a8770a14e820e82091d8c530ab744c5c1",
+      "bytes": 203106
+    },
+    {
+      "file": "48_2026-11-29_hebrews_6_12.webp",
+      "sha256": "8dce9f42bd9b264c7b2a28d3e8b9eebcd85aff2d4f2a5f9874c2a3d5eca9d23b",
+      "bytes": 239228
+    },
+    {
+      "file": "49_2026-12-06_philippians_1_20.webp",
+      "sha256": "91b89fbc9117412ad1afb60ed8d49b1a386fac1b3dcba07827ec3e231b79e008",
+      "bytes": 69974
+    },
+    {
+      "file": "50_2026-12-13_james_1_22.webp",
+      "sha256": "4cbd08b0163082a713648a0b47b2ccb45e8ca765db073a7eb7048fc141282e55",
+      "bytes": 138316
+    },
+    {
+      "file": "51_2026-12-20_hebrews_11_40.webp",
+      "sha256": "d0bffb1121bf8677fb3802d3006b0fff01b610fe5fcaa1c47c874f75011415e7",
+      "bytes": 85496
+    },
+    {
+      "file": "52_2026-12-27_1_peter_5_5.webp",
+      "sha256": "0515fdc73a37d5d08e3c0a85cc8327045b9e6e4e7b74fc9573c5f0128d1263cc",
+      "bytes": 212056
+    }
+  ]
+}

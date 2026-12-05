@@ -1,0 +1,1547 @@
+{
+  "year": 2026,
+  "source": "https://rlcf.church/memory-verses/plan/2026/",
+  "plans": [
+    {
+      "id": "adult",
+      "label": "Adults & Youth",
+      "year": 2026,
+      "verses": [
+        {
+          "id": "TWVtb3J5VmVyc2U6ZjFlYzIxMjUtMzg3ZS00NzYxLWJhMzktMjY3ZTcyYzI5MjYz",
+          "weekNumber": 1,
+          "date": "2026-01-04",
+          "verseType": "PRO",
+          "text": "This commandment is not too difficult for you, nor is it out of reach.",
+          "reference": "Deuteronomy 30:11",
+          "translation": "NASB",
+          "assetFileName": "01_2026-01-04_deuteronomy_30_11.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6MDI1NDY0NmQtNjQwNS00OWE4LThiYmQtZjQxYTMwN2FhNGIw",
+          "weekNumber": 2,
+          "date": "2026-01-11",
+          "verseType": "CMD",
+          "text": "If I regard wickedness in my heart, the Lord will not hear.",
+          "reference": "Psalm 66:18",
+          "translation": "NASB",
+          "assetFileName": "02_2026-01-11_psalm_66_18.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6MzUxOTExMGEtNGEyYS00OWQ3LTg1MjEtZWY2MTliNjg1MzBh",
+          "weekNumber": 3,
+          "date": "2026-01-18",
+          "verseType": "PRO",
+          "text": "Not one of the good promises which the Lord made failed; all came to pass.",
+          "reference": "Joshua 21:45",
+          "translation": "NASB",
+          "assetFileName": "03_2026-01-18_joshua_21_45.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6NzdiMGYzYTQtYjViNy00YzU3LTllNWEtYjI3YmVlZjRmNmRi",
+          "weekNumber": 4,
+          "date": "2026-01-25",
+          "verseType": "CMD",
+          "text": "Some boast in chariots and some in horses, but we will boast in the name of the Lord, our God.",
+          "reference": "Psalm 20:7",
+          "translation": "NASB",
+          "assetFileName": "04_2026-01-25_psalm_20_7.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6YWIwMzdiOTEtYzJmMS00MWMxLThkOTktM2U5OTNjZWJhM2Zm",
+          "weekNumber": 5,
+          "date": "2026-02-01",
+          "verseType": "PRO",
+          "text": "A man's pride will bring him low, but a humble spirit will obtain honor",
+          "reference": "Proverbs 29:23",
+          "translation": "NASB",
+          "assetFileName": "05_2026-02-01_proverbs_29_23.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6ZjZkMTE1MmMtOGM5My00M2JkLWE2YWYtZjEzYTVkYmNjMDRm",
+          "weekNumber": 6,
+          "date": "2026-02-08",
+          "verseType": "CMD",
+          "text": "Worship the Lord with the beauty of holy lives (TLB)",
+          "reference": "Psalm 96:9",
+          "translation": "NASB",
+          "assetFileName": "06_2026-02-08_psalm_96_9.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6ZGE5MjljMGItNTdlMi00MDk3LWE2MWYtMDIwOTk3ZmVmMjcx",
+          "weekNumber": 7,
+          "date": "2026-02-15",
+          "verseType": "PRO",
+          "text": "Those who wait for the Lord will gain new strength; they will run and not get tired",
+          "reference": "Isaiah 40:31",
+          "translation": "NASB",
+          "assetFileName": "07_2026-02-15_isaiah_40_31.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6ZDAxZGQwMDUtZjgyNC00ZmY4LTkwNzItOThhZjcxYzg0ZmI2",
+          "weekNumber": 8,
+          "date": "2026-02-22",
+          "verseType": "CMD",
+          "text": "Turn to my rebuke, I will pour out my Spirit on you, I will make my words known to you",
+          "reference": "Proverbs 1:23",
+          "translation": "NASB",
+          "assetFileName": "08_2026-02-22_proverbs_1_23.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6YTM1MzMyYWEtZjVjZC00MjViLWJkMjUtMjJmZjhmOGQwNzVi",
+          "weekNumber": 9,
+          "date": "2026-03-01",
+          "verseType": "PRO",
+          "text": "I alone, am the one who wipes out your wrongdoings for My own sake.",
+          "reference": "Isaiah 43:25",
+          "translation": "NASB",
+          "assetFileName": "09_2026-03-01_isaiah_43_25.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6NThkY2ZhZmUtMDI4My00MjYwLTg4Y2EtODZjNTM2MjczMzc3",
+          "weekNumber": 10,
+          "date": "2026-03-08",
+          "verseType": "CMD",
+          "text": "Blessed is the one who listens to me, watching daily at my gates.",
+          "reference": "Proverbs 8:34",
+          "translation": "NASB",
+          "assetFileName": "10_2026-03-08_proverbs_8_34.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6MDc0OWJhY2ItNTg4Ni00MDA2LWIzMmEtMGE3ODQ0M2M0NmYw",
+          "weekNumber": 11,
+          "date": "2026-03-15",
+          "verseType": "PRO",
+          "text": "Even to your old age I will be the same, and even to your graying years I will carry you.",
+          "reference": "Isaiah 46:4",
+          "translation": "NASB",
+          "assetFileName": "11_2026-03-15_isaiah_46_4.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6ODBlZDkyYTEtN2ViOC00NWFmLWIyZmYtYmY4MGE0ZjZhN2Jj",
+          "weekNumber": 12,
+          "date": "2026-03-22",
+          "verseType": "CMD",
+          "text": "A gentle answer turns away wrath, but a harsh word stirs up anger.",
+          "reference": "Proverbs 15:1",
+          "translation": "NASB",
+          "assetFileName": "12_2026-03-22_proverbs_15_1.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6OTA3ZjkwYTAtYThiNy00YjQ0LTg4MWYtNjFiNDc2MzQwMTM2",
+          "weekNumber": 13,
+          "date": "2026-03-29",
+          "verseType": "PRO",
+          "text": "Blessed is the man who trusts in the Lord, and whose trust is the Lord.",
+          "reference": "Jeremiah 17:7",
+          "translation": "NASB",
+          "assetFileName": "13_2026-03-29_jeremiah_17_7.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6MDg5YTEyNDUtZjhlOC00NWRiLWJjODctMDU2YWU0ZTM5OWU5",
+          "weekNumber": 14,
+          "date": "2026-04-05",
+          "verseType": "CMD",
+          "text": "Obey My voice, and I will be your God, and you will be My people.",
+          "reference": "Jeremiah 7:23",
+          "translation": "NASB",
+          "assetFileName": "14_2026-04-05_jeremiah_7_23.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6ODE4NTFiNjQtNjNlMC00MmQyLThkNWYtNjJhMGQyNDMwZGY5",
+          "weekNumber": 15,
+          "date": "2026-04-12",
+          "verseType": "PRO",
+          "text": "The Lord GOD is my strength, and He has made my feet like hinds' feet.",
+          "reference": "Habakkuk 3:19",
+          "translation": "NASB",
+          "assetFileName": "15_2026-04-12_habakkuk_3_19.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6MGQ3MmZmZTctNzIzNS00YWFjLTlhMjYtMDg4NjNkMjU0ZWQy",
+          "weekNumber": 16,
+          "date": "2026-04-19",
+          "verseType": "CMD",
+          "text": "In repentance and rest you will be saved, in quietness and trust is your strength.",
+          "reference": "Isaiah 30:15",
+          "translation": "NASB",
+          "assetFileName": "16_2026-04-19_isaiah_30_15.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6MWQ4YTI4ZGItMjNlOC00YmRmLTg3NDktODAxMjUyNzdjNzRh",
+          "weekNumber": 17,
+          "date": "2026-04-26",
+          "verseType": "PRO",
+          "text": "I will save you that you may become a blessing; do not fear, let your hands be strong.",
+          "reference": "Zechariah 8:13",
+          "translation": "NASB",
+          "assetFileName": "17_2026-04-26_zechariah_8_13.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6NWU4MzcyZDMtYzgzMC00MWQ5LWI2ZGEtMDE5YzQxNGNlZmI3",
+          "weekNumber": 18,
+          "date": "2026-05-03",
+          "verseType": "CMD",
+          "text": "Give, and it will be given to you; they will pour into your lap a good measure",
+          "reference": "Luke 6:38",
+          "translation": "NASB",
+          "assetFileName": "18_2026-05-03_luke_6_38.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6YTU3MTY3YjctMDNkMy00MGYyLTlhYmQtMmRlMmJhMjY1ZThi",
+          "weekNumber": 19,
+          "date": "2026-05-10",
+          "verseType": "PRO",
+          "text": "He will restore the hearts of the fathers to their children and the hearts of the children to their fathers.",
+          "reference": "Malachi 4:6",
+          "translation": "NASB",
+          "assetFileName": "19_2026-05-10_malachi_4_6.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6ZTg2YTdkYTQtMGNmMS00ZDAxLTk4YjQtY2I1M2I4ZDA1N2Q1",
+          "weekNumber": 20,
+          "date": "2026-05-17",
+          "verseType": "CMD",
+          "text": "Repent and return, so that your sins may be wiped away in order that times of refreshing may come from the presence of the Lord.",
+          "reference": "Acts 3:19",
+          "translation": "NASB",
+          "assetFileName": "20_2026-05-17_acts_3_19.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6YjRkMzQ1YTYtODdjNS00OGMwLTg4ZGYtYjYyMzk3NDFmOGQ0",
+          "weekNumber": 21,
+          "date": "2026-05-24",
+          "verseType": "PRO",
+          "text": "Blessed are the poor in spirit for theirs is the Kingdom of Heaven.",
+          "reference": "Matthew 5:3",
+          "translation": "NASB",
+          "assetFileName": "21_2026-05-24_matthew_5_3.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6NTdiMDQ4NWMtYTBkMi00MmIxLWFjMTYtMWQ0M2U4YTExNTFk",
+          "weekNumber": 22,
+          "date": "2026-05-31",
+          "verseType": "CMD",
+          "text": "Be devoted to one another in brotherly love; give preference to one another in honor.",
+          "reference": "Romans 12:10",
+          "translation": "NASB",
+          "assetFileName": "22_2026-05-31_romans_12_10.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6YzJiNDkxOTktOWYxMC00YjAwLWFkYjEtZTNkMzUyOTEyYzA3",
+          "weekNumber": 23,
+          "date": "2026-06-07",
+          "verseType": "PRO",
+          "text": "The eye is the lamp of the body; so if your eye is clear, your whole body will be full of light.",
+          "reference": "Matthew 6:22",
+          "translation": "NASB",
+          "assetFileName": "23_2026-06-07_matthew_6_22.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6Zjk4YmMyOWQtNzgzZi00Mzk2LTg5MGItMGQ4ODVlY2NhYzRh",
+          "weekNumber": 24,
+          "date": "2026-06-14",
+          "verseType": "CMD",
+          "text": "You have been bought with a price; therefore glorify God in your body.",
+          "reference": "1 Corinthians 6:20",
+          "translation": "NASB",
+          "assetFileName": "24_2026-06-14_1_corinthians_6_20.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6N2Y2Mjc1ZWUtNzRjNC00OTRmLTk0MGQtZmViZmY5NTQ4MzI1",
+          "weekNumber": 25,
+          "date": "2026-06-21",
+          "verseType": "PRO",
+          "text": "Whoever does the will of God is My brother and sister and mother.",
+          "reference": "Mark 3:35",
+          "translation": "NASB",
+          "assetFileName": "25_2026-06-21_mark_3_35.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6ZGNjZTkzMTQtNjMzZi00NGE1LWJhNzYtNzZiMGJhYmQyYWYw",
+          "weekNumber": 26,
+          "date": "2026-06-28",
+          "verseType": "CMD",
+          "text": "We forgive so that no advantage would be taken of us by Satan.",
+          "reference": "2 Corinthians 2:11",
+          "translation": "NASB",
+          "assetFileName": "26_2026-06-28_2_corinthians_2_11.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6ODBlZDc1N2EtMTM0MC00YzA1LWFhOTctNjJmYzZkYjk4NzNl",
+          "weekNumber": 27,
+          "date": "2026-07-05",
+          "verseType": "PRO",
+          "text": "All things are possible to the one who believes.",
+          "reference": "Mark 9:23",
+          "translation": "NASB",
+          "assetFileName": "27_2026-07-05_mark_9_23.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6MzUyN2JiOTMtNmYxOS00ODhhLWIyYmEtZjEwNzFlNThhYTI0",
+          "weekNumber": 28,
+          "date": "2026-07-12",
+          "verseType": "CMD",
+          "text": "Let us not become boastful, challenging one another, envying one another.",
+          "reference": "Galatians 5:26",
+          "translation": "NASB",
+          "assetFileName": "28_2026-07-12_galatians_5_26.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6YWY1NGQ2N2EtYmU3OS00NWZhLWI3MmUtNGVhZTFmOTQ1MDVi",
+          "weekNumber": 29,
+          "date": "2026-07-19",
+          "verseType": "PRO",
+          "text": "I know My own and My own know Me, even as the Father knows Me and I know the Father.",
+          "reference": "John 10:14-15",
+          "translation": "NASB",
+          "assetFileName": "29_2026-07-19_john_10_14_15.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6MGQ4OTk5MGYtNzY1Ni00MGE4LWEzMTgtYzY5NDk0ZGE3NTA4",
+          "weekNumber": 30,
+          "date": "2026-07-26",
+          "verseType": "CMD",
+          "text": "Do not be deceived, God is not mocked; whatever a man sows he will also reap.",
+          "reference": "Galatians 6:7",
+          "translation": "NASB",
+          "assetFileName": "30_2026-07-26_galatians_6_7.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6ZGMxYmJjM2MtN2RjMC00YWM1LWIwYWQtYjViYjRjM2I5NGNj",
+          "weekNumber": 31,
+          "date": "2026-08-02",
+          "verseType": "PRO",
+          "text": "You will receive power when the Holy Spirit has come upon you; and you shall be My witnesses.",
+          "reference": "Acts 1:8",
+          "translation": "NASB",
+          "assetFileName": "31_2026-08-02_acts_1_8.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6NTkwZGY2YjItZmNiZC00YmU0LTlmOWYtNjk5YjQxNzliMDQ2",
+          "weekNumber": 32,
+          "date": "2026-08-09",
+          "verseType": "CMD",
+          "text": "Walk in a manner worthy of the calling with which you have been called.",
+          "reference": "Ephesians 4:1",
+          "translation": "NASB",
+          "assetFileName": "32_2026-08-09_ephesians_4_1.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6ZmVhZGRlYTktN2U5YS00N2NjLThiNmItNGI5Zjg2ZWM5OGNi",
+          "weekNumber": 33,
+          "date": "2026-08-16",
+          "verseType": "PRO",
+          "text": "Through Him everyone who believes is freed from all things from which you could not be freed.",
+          "reference": "Acts 13:39",
+          "translation": "NASB",
+          "assetFileName": "33_2026-08-16_acts_13_39.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6YjIwMzRmOWYtYTEyOS00NzNkLThiMjItYzAwMjA1MzBkMjNl",
+          "weekNumber": 34,
+          "date": "2026-08-23",
+          "verseType": "CMD",
+          "text": "They are enemies of the cross of Christ who set their minds on earthly things.",
+          "reference": "Philippians 3:18-19",
+          "translation": "NASB",
+          "assetFileName": "34_2026-08-23_philippians_3_18_19.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6MWM2OGQ1YjItY2E3MS00OWI2LTkzZWYtNjE1N2I2NWUyMWM2",
+          "weekNumber": 35,
+          "date": "2026-08-30",
+          "verseType": "PRO",
+          "text": "He who raised Christ Jesus from the dead will give life to your mortal bodies through His Spirit.",
+          "reference": "Romans 8:11",
+          "translation": "NASB",
+          "assetFileName": "35_2026-08-30_romans_8_11.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6NjgwNzdjZDAtZGU4ZS00YmY2LWEzZTYtZDQ5Nzk3OWQ3ODlj",
+          "weekNumber": 36,
+          "date": "2026-09-06",
+          "verseType": "CMD",
+          "text": "Set your mind on the things above, not on the things that are on earth.",
+          "reference": "Colossians 3:2",
+          "translation": "NASB",
+          "assetFileName": "36_2026-09-06_colossians_3_2.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6OWUxMjYwY2EtNWVmYS00OWYyLWExYzgtYTFhZmVjNDFjODE1",
+          "weekNumber": 37,
+          "date": "2026-09-13",
+          "verseType": "PRO",
+          "text": "The Kingdom of God is righteousness and peace and joy in the Holy Spirit.",
+          "reference": "Romans 14:17",
+          "translation": "NASB",
+          "assetFileName": "37_2026-09-13_romans_14_17.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6MjU3NmMwMzEtZjMwNS00MGM2LWJlYWYtYjM3Nzg5MzlkOTA0",
+          "weekNumber": 38,
+          "date": "2026-09-20",
+          "verseType": "CMD",
+          "text": "Whatever you do, do your work heartily, as for the Lord rather than for men.",
+          "reference": "Colossians 3:23",
+          "translation": "NASB",
+          "assetFileName": "38_2026-09-20_colossians_3_23.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6MzJhNThjMzQtNGUyNS00NGEyLThlYzgtMDg1NjBlMzFmODE1",
+          "weekNumber": 39,
+          "date": "2026-09-27",
+          "verseType": "PRO",
+          "text": "Just as we have borne the image of the earthly, we will also bear the image of the heavenly.",
+          "reference": "1 Corinthians 15:49",
+          "translation": "NASB",
+          "assetFileName": "39_2026-09-27_1_corinthians_15_49.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6NWU1YzliMzYtYTkwOS00YTM4LWI0NjMtZjUzNTllNTBiNjI4",
+          "weekNumber": 40,
+          "date": "2026-10-04",
+          "verseType": "CMD",
+          "text": "Conduct yourselves with wisdom toward outsiders, making the most of the opportunity.",
+          "reference": "Colossians 4:5",
+          "translation": "NASB",
+          "assetFileName": "40_2026-10-04_colossians_4_5.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6NTNjZDlmY2QtZjhkMC00ZGI5LWJkMGItOTIwY2RmNGZhNTQy",
+          "weekNumber": 41,
+          "date": "2026-10-11",
+          "verseType": "PRO",
+          "text": "He sealed us and gave us the Spirit in our hearts as a pledge.",
+          "reference": "2 Corinthians 1:22",
+          "translation": "NASB",
+          "assetFileName": "41_2026-10-11_2_corinthians_1_22.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6MWEyNmMwYjQtNDg2NS00NDA5LTg2NDItYjZlMzRkZDkxNDk2",
+          "weekNumber": 42,
+          "date": "2026-10-18",
+          "verseType": "CMD",
+          "text": "The goal of our instruction is love from a pure heart and a good conscience and a sincere faith.",
+          "reference": "1 Timothy 1:5",
+          "translation": "NASB",
+          "assetFileName": "42_2026-10-18_1_timothy_1_5.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6ODJhOTNmZGEtNzhlYy00NzFkLTg3NDgtYThkODIwNzg5ZGQ3",
+          "weekNumber": 43,
+          "date": "2026-10-25",
+          "verseType": "PRO",
+          "text": "If anyone is in Christ, he is a new creature; the old things passed away; new things have come.",
+          "reference": "2 Corinthians 5:17",
+          "translation": "NASB",
+          "assetFileName": "43_2026-10-25_2_corinthians_5_17.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6NjY4NzM0YWMtMDI4Yy00NGY3LTg4NTYtNDM2N2ZkYzNkYTI5",
+          "weekNumber": 44,
+          "date": "2026-11-01",
+          "verseType": "CMD",
+          "text": "Suffer hardship with me, as a good soldier of Christ Jesus.",
+          "reference": "2 Timothy 2:3",
+          "translation": "NASB",
+          "assetFileName": "44_2026-11-01_2_timothy_2_3.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6ZjlmZDY2NDYtZmY4MS00ZjNhLWE0OTktMjBlNWFjNWEwMDFj",
+          "weekNumber": 45,
+          "date": "2026-11-08",
+          "verseType": "PRO",
+          "text": "You receive the Spirit by hearing with faith.",
+          "reference": "Galatians 3:2",
+          "translation": "NASB",
+          "assetFileName": "45_2026-11-08_galatians_3_2.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6NjdhNWY5OWQtMTlhNC00ZDI5LWJkMjItOThkMzA4MzE1NWRl",
+          "weekNumber": 46,
+          "date": "2026-11-15",
+          "verseType": "CMD",
+          "text": "Let us be diligent to enter that rest.",
+          "reference": "Hebrew 4:11",
+          "translation": "NASB",
+          "assetFileName": "46_2026-11-15_hebrew_4_11.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6MTlhNjIwZjYtMmEwZC00Y2FjLThjZjMtZTU2NGQxN2Q2OGIw",
+          "weekNumber": 47,
+          "date": "2026-11-22",
+          "verseType": "PRO",
+          "text": "Honor your father and mother so that it may be well with you.",
+          "reference": "Ephesians 6:2-3",
+          "translation": "NASB",
+          "assetFileName": "47_2026-11-22_ephesians_6_2_3.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6MjQ5YWQxNTctNWNhOS00OGU2LThmZmEtZWU4Y2M1YzRjZTc5",
+          "weekNumber": 48,
+          "date": "2026-11-29",
+          "verseType": "CMD",
+          "text": "Do not be sluggish but imitate those who through faith and patience inherit the promises.",
+          "reference": "Hebrews 6:12",
+          "translation": "NASB",
+          "assetFileName": "48_2026-11-29_hebrews_6_12.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6ZWJlYzg3N2UtMjkxZS00NmUwLWIwM2QtOWRmMDAxNTcwNDdh",
+          "weekNumber": 49,
+          "date": "2026-12-06",
+          "verseType": "PRO",
+          "text": "My earnest expectation is that Christ will always be exalted in my body",
+          "reference": "Philippians 1:20",
+          "translation": "NASB",
+          "assetFileName": "49_2026-12-06_philippians_1_20.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6OGE4YmNkMGMtZjdhYS00OGI2LWJmZmMtYzNhMTA5MjFkNTc3",
+          "weekNumber": 50,
+          "date": "2026-12-13",
+          "verseType": "CMD",
+          "text": "Prove yourselves doers of the word, and not merely hearers who delude themselves",
+          "reference": "James 1:22",
+          "translation": "NASB",
+          "assetFileName": "50_2026-12-13_james_1_22.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6NjFkOTkxMzEtMmYyZi00NTBiLWE1MmMtOTliMThhNDVhNjRj",
+          "weekNumber": 51,
+          "date": "2026-12-20",
+          "verseType": "PRO",
+          "text": "God has provided something better for us",
+          "reference": "Hebrews 11:40",
+          "translation": "NASB",
+          "assetFileName": "51_2026-12-20_hebrews_11_40.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6OWRhYTJjZGEtYTY5My00MjE2LTg4ZjgtYzg3NTFhY2FmZjZm",
+          "weekNumber": 52,
+          "date": "2026-12-27",
+          "verseType": "CMD",
+          "text": "All of you, clothe yourselves with humility toward one another",
+          "reference": "1 Peter 5:5",
+          "translation": "NASB",
+          "assetFileName": "52_2026-12-27_1_peter_5_5.webp"
+        }
+      ]
+    },
+    {
+      "id": "primary",
+      "label": "Primary",
+      "year": 2026,
+      "verses": [
+        {
+          "id": "TWVtb3J5VmVyc2U6MzhlZjc5NjItZDZmMC00Y2FhLWI4NmQtODhhZDk5Yjg1YjA4",
+          "weekNumber": 1,
+          "date": "2026-01-04",
+          "verseType": "CMD",
+          "text": "those who are in the flesh cannot please God.",
+          "reference": "Romans 8:8",
+          "translation": "NASB",
+          "assetFileName": "01_2026-01-04_romans_8_8.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6MjBlYjcyYjgtNDdiMS00MzMxLTlkZDQtMDJkNTRjZDgyODAx",
+          "weekNumber": 2,
+          "date": "2026-01-11",
+          "verseType": "PRO",
+          "text": "You are not in the flesh but in the Spirit, if the Spirit of God dwells in you.",
+          "reference": "Romans 8:9a",
+          "translation": "NASB",
+          "assetFileName": "02_2026-01-11_romans_8_9a.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6MmMzYTg4YmUtODM0Mi00NGYzLTliZTMtMDhhYzU1ZjEzM2Vh",
+          "weekNumber": 3,
+          "date": "2026-01-18",
+          "verseType": "CMD",
+          "text": "If anyone does not have the Spirit of Christ, he does not belong to Him.",
+          "reference": "Romans 8:9b",
+          "translation": "NASB",
+          "assetFileName": "03_2026-01-18_romans_8_9b.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6MjNkYjBlNzEtNjhhZi00NTZkLWEyNWMtNWZlNjM0ZjViMzNm",
+          "weekNumber": 4,
+          "date": "2026-01-25",
+          "verseType": "PRO",
+          "text": "If Christ is in you, the spirit is alive because of righteousness.",
+          "reference": "Romans 8:10",
+          "translation": "NASB",
+          "assetFileName": "04_2026-01-25_romans_8_10.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6Njk2YWM0OTUtYWNiNS00ZTZhLWJjMjItNjY2NzQ1YWZhNWRk",
+          "weekNumber": 5,
+          "date": "2026-02-01",
+          "verseType": "PRO",
+          "text": "He who raised Christ Jesus from the dead will also give life to your mortal bodies through His Spirit",
+          "reference": "Romans 8:11",
+          "translation": "NASB",
+          "assetFileName": "05_2026-02-01_romans_8_11.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6NzBmOWZmMzYtNzhhOC00MDc3LWEwMjUtMGNlZDkzZWJhODU3",
+          "weekNumber": 6,
+          "date": "2026-02-08",
+          "verseType": "CMD",
+          "text": "We are under obligation, not to the flesh, to live according to the flesh",
+          "reference": "Romans 8:12",
+          "translation": "NASB",
+          "assetFileName": "06_2026-02-08_romans_8_12.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6NTA1N2JhNjEtMTE1Yy00NmM4LWFiODctMjZiYjBlYzBhMmIw",
+          "weekNumber": 7,
+          "date": "2026-02-15",
+          "verseType": "CMD",
+          "text": "If you are living according to the flesh, you must die...",
+          "reference": "Romans 8:13a",
+          "translation": "NASB",
+          "assetFileName": "07_2026-02-15_romans_8_13a.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6ZDIyOGNiZmYtNzhjYi00NGEzLWJkZmEtZDU5ZjRhMmFmODkx",
+          "weekNumber": 8,
+          "date": "2026-02-22",
+          "verseType": "PRO",
+          "text": "If by the Spirit you are putting to death the deeds of the body, you will live.",
+          "reference": "Romans 8:13b",
+          "translation": "NASB",
+          "assetFileName": "08_2026-02-22_romans_8_13b.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6ZjliMmRmMGQtNzhlYS00OGFlLWI1ZDMtN2RkMDgyMmFkYzA4",
+          "weekNumber": 9,
+          "date": "2026-03-01",
+          "verseType": "PRO",
+          "text": "All who are being led by the Spirit of God are sons of God.",
+          "reference": "Romans 8:14",
+          "translation": "NASB",
+          "assetFileName": "09_2026-03-01_romans_8_14.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6ZGU2ZGNlNDAtMDVmNC00YmQzLTk1ZmUtNzBkMTExYTY5Njk4",
+          "weekNumber": 10,
+          "date": "2026-03-08",
+          "verseType": "PRO",
+          "text": "You have not received a spirit of slavery leading to fear again...",
+          "reference": "Romans 8:15a",
+          "translation": "NASB",
+          "assetFileName": "10_2026-03-08_romans_8_15a.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6YTZjNTRiMmUtNzcxOC00YTdiLWFhNzItZGMyOGIwMzU0NGI3",
+          "weekNumber": 11,
+          "date": "2026-03-15",
+          "verseType": "PRO",
+          "text": "You have received a spirit of adoption as sons by which we cry out, Abba! Father!",
+          "reference": "Romans 8:15b",
+          "translation": "NASB",
+          "assetFileName": "11_2026-03-15_romans_8_15b.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6NWRjZDc0MWUtNTA0Yi00OTU5LWJlMTItNTA1OTBkZTEwY2Jk",
+          "weekNumber": 12,
+          "date": "2026-03-22",
+          "verseType": "PRO",
+          "text": "The Spirit testifies with our spirit that we are children of God,",
+          "reference": "Romans 8:16",
+          "translation": "NASB",
+          "assetFileName": "12_2026-03-22_romans_8_16.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6MTFjZTI0MzgtYTkxNi00NTNjLWFmMTUtNDg5NTI2MmU4MWM0",
+          "weekNumber": 13,
+          "date": "2026-03-29",
+          "verseType": "PRO",
+          "text": "[We are] heirs of God and fellow heirs with Christ,",
+          "reference": "Romans 8:17a",
+          "translation": "NASB",
+          "assetFileName": "13_2026-03-29_romans_8_17a.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6ZTZhZDQ5OTMtZTNkNy00NTUxLWE4YTgtZjdlYzBhOGMzNjQ3",
+          "weekNumber": 14,
+          "date": "2026-04-05",
+          "verseType": "PRO",
+          "text": "If we suffer with Him we will also be glorified with Him.",
+          "reference": "Romans 8:17b",
+          "translation": "NASB",
+          "assetFileName": "14_2026-04-05_romans_8_17b.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6NTkwYzU4NjUtN2RmZC00ODE5LTliOTctYTQ2YWU4Mzg2Y2Q0",
+          "weekNumber": 15,
+          "date": "2026-04-12",
+          "verseType": "PRO",
+          "text": "The sufferings of this present time are not worthy to be compared with the glory that is to be revealed to us.",
+          "reference": "Romans 8:18",
+          "translation": "NASB",
+          "assetFileName": "15_2026-04-12_romans_8_18.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6YTg0NWQ4MmEtYTcyYS00YzZkLTgwODEtZjE0MGZjZjFiYmU2",
+          "weekNumber": 16,
+          "date": "2026-04-19",
+          "verseType": "PRO",
+          "text": "The anxious longing of the creation waits eagerly for the revealing of the sons of God.",
+          "reference": "Romans 8:19",
+          "translation": "NASB",
+          "assetFileName": "16_2026-04-19_romans_8_19.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6NmVhNDAyNDgtYWJjMi00ZDIyLWIwOTctMDlmY2Q5N2M1NjJm",
+          "weekNumber": 17,
+          "date": "2026-04-26",
+          "verseType": "CMD",
+          "text": "We ourselves, having the first fruits of the Spirit, groan within ourselves...",
+          "reference": "Romans 8:23a",
+          "translation": "NASB",
+          "assetFileName": "17_2026-04-26_romans_8_23a.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6MWM1NGVmMzAtZTA3YS00MmUxLTg4NDgtZmQyNWY3YzhiOTZk",
+          "weekNumber": 18,
+          "date": "2026-05-03",
+          "verseType": "PRO",
+          "text": "waiting eagerly for our adoption as sons, the redemption of our body.",
+          "reference": "Romans 8:23b",
+          "translation": "NASB",
+          "assetFileName": "18_2026-05-03_romans_8_23b.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6NDI2OTY5NzYtNTg3MC00MDk3LWJmZDQtNjA3N2Y2YWQ2OTVh",
+          "weekNumber": 19,
+          "date": "2026-05-10",
+          "verseType": "PRO",
+          "text": "In hope we have been saved...",
+          "reference": "Romans 8:24",
+          "translation": "NASB",
+          "assetFileName": "19_2026-05-10_romans_8_24.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6MDg5ZTFjNWEtYTEyNy00YmI1LWE1YTAtNGNmNjk1MmZjM2U1",
+          "weekNumber": 20,
+          "date": "2026-05-17",
+          "verseType": "PRO",
+          "text": "If we hope for what we do not see, with perseverance we wait eagerly for it.",
+          "reference": "Romans 8:25",
+          "translation": "NASB",
+          "assetFileName": "20_2026-05-17_romans_8_25.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6NTA1N2IxZGMtOWYwNS00MjJmLTgxYTgtZmJhMjAzYzZmNDU3",
+          "weekNumber": 21,
+          "date": "2026-05-24",
+          "verseType": "PRO",
+          "text": "The Spirit also helps our weakness; for we do not know how to pray as we should...",
+          "reference": "Romans 8:26a",
+          "translation": "NASB",
+          "assetFileName": "21_2026-05-24_romans_8_26a.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6NDNhMTYzMmEtOGYyZS00MmRkLTg2ZDUtNWFlOGIxYzM5OTJm",
+          "weekNumber": 22,
+          "date": "2026-05-31",
+          "verseType": "PRO",
+          "text": "The Spirit Himself intercedes for us with groanings too deep for words.",
+          "reference": "Romans 8:26b",
+          "translation": "NASB",
+          "assetFileName": "22_2026-05-31_romans_8_26b.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6NmMzZjk4ODctNWI1MC00YTNlLWE5YzAtNTNhYzhlNTYwYWI1",
+          "weekNumber": 23,
+          "date": "2026-06-07",
+          "verseType": "PRO",
+          "text": "He who searches the hearts knows what the mind of the Spirit is...",
+          "reference": "Romans 8:27a",
+          "translation": "NASB",
+          "assetFileName": "23_2026-06-07_romans_8_27a.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6YjRiMTA5MjgtYWZkZS00Y2EwLTg3NzItNWY5MzlkODNlOTM0",
+          "weekNumber": 24,
+          "date": "2026-06-14",
+          "verseType": "PRO",
+          "text": "The Spirit intercedes for the saints according to the will of God.",
+          "reference": "Romans 8:27b",
+          "translation": "NASB",
+          "assetFileName": "24_2026-06-14_romans_8_27b.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6OWFiMmZjMDQtNjRiYi00NTE0LWFhNDEtY2U2ZWIyMTIwNmJm",
+          "weekNumber": 25,
+          "date": "2026-06-21",
+          "verseType": "PRO",
+          "text": "God causes all things to work together for good to those who love God...",
+          "reference": "Romans 8:28",
+          "translation": "NASB",
+          "assetFileName": "25_2026-06-21_romans_8_28.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6ZTBjYjU1MzctNjcyNS00MDE2LTllYzItOWNhMWE1ZTgxZDQ2",
+          "weekNumber": 26,
+          "date": "2026-06-28",
+          "verseType": "PRO",
+          "text": "Those whom He foreknew, He also predestined to become conformed to the image of His Son...",
+          "reference": "Romans 8:29",
+          "translation": "NASB",
+          "assetFileName": "26_2026-06-28_romans_8_29.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6M2Y4ZWU0NTctNzA3NC00NWY3LWI2YzItODJkMTY2ZGFiNjlm",
+          "weekNumber": 27,
+          "date": "2026-07-05",
+          "verseType": "PRO",
+          "text": "These whom He predestined, He called; and these whom He called, He justified; and these whom He justified, He glorified.",
+          "reference": "Romans 8:30",
+          "translation": "NASB",
+          "assetFileName": "27_2026-07-05_romans_8_30.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6ZWUzOTU0NjktMTdhYS00NWM4LWE0MmEtZjVhMmMyODNhZGMy",
+          "weekNumber": 28,
+          "date": "2026-07-12",
+          "verseType": "PRO",
+          "text": "If God is for us, who is against us?",
+          "reference": "Romans 8:31",
+          "translation": "NASB",
+          "assetFileName": "28_2026-07-12_romans_8_31.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6MWFlYjlkMzEtZDhkNy00MTg2LWJlYjEtMWQ4Zjk2NjNhNzlh",
+          "weekNumber": 29,
+          "date": "2026-07-19",
+          "verseType": "PRO",
+          "text": "He did not spare His own Son, but delivered Him over for us all-",
+          "reference": "Romans 8:32a",
+          "translation": "NASB",
+          "assetFileName": "29_2026-07-19_romans_8_32a.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6OTE5NDdjOTMtNTM5YS00NjMzLTk1ODItMjMxNTlkOTUyNTA2",
+          "weekNumber": 30,
+          "date": "2026-07-26",
+          "verseType": "PRO",
+          "text": "God will also with Jesus freely give us all things?",
+          "reference": "Romans 8:32b",
+          "translation": "NASB",
+          "assetFileName": "30_2026-07-26_romans_8_32b.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6YzEzYzQ1M2MtNWNmMC00NGNmLTlmNDYtNWRkMzJjMDY1MzNl",
+          "weekNumber": 31,
+          "date": "2026-08-02",
+          "verseType": "PRO",
+          "text": "Who will bring a charge against God's elect? God is the one who justifies.",
+          "reference": "Romans 8:33",
+          "translation": "NASB",
+          "assetFileName": "31_2026-08-02_romans_8_33.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6ZTM0MzU1NzItN2IwYy00MzM0LTkwZjctYWI0NDliMjAyODNk",
+          "weekNumber": 32,
+          "date": "2026-08-09",
+          "verseType": "PRO",
+          "text": "who is the one who condemns? Christ Jesus is He who died, yes, rather who was raised-",
+          "reference": "Romans 8:34a",
+          "translation": "NASB",
+          "assetFileName": "32_2026-08-09_romans_8_34a.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6ZWE1Zjk0YzktYTU5Ny00ZTkyLWIxZmYtYzhjNmU5NmEzOWZh",
+          "weekNumber": 33,
+          "date": "2026-08-16",
+          "verseType": "PRO",
+          "text": "Jesus is at the right hand of God, who also intercedes for us.",
+          "reference": "Romans 8:34b",
+          "translation": "NASB",
+          "assetFileName": "33_2026-08-16_romans_8_34b.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6ZWE0Y2I2NWQtNDAxZS00MDFmLWIxNmEtNTMzNmM1M2I3YjFm",
+          "weekNumber": 34,
+          "date": "2026-08-23",
+          "verseType": "CMD",
+          "text": "For Your sake we are being put to death all day long;",
+          "reference": "Romans 8:36",
+          "translation": "NASB",
+          "assetFileName": "34_2026-08-23_romans_8_36.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6MmQwYWQ2OWQtNGMwYS00MTU4LTk3ZmEtZDJjNGM0ZDg0ZjY4",
+          "weekNumber": 35,
+          "date": "2026-08-30",
+          "verseType": "CMD",
+          "text": "In all these things we overwhelmingly conquer through Him who loved us.",
+          "reference": "Romans 8:37",
+          "translation": "NASB",
+          "assetFileName": "35_2026-08-30_romans_8_37.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6ODFkZGI1ZjgtM2ZiZC00ODYzLWFhYmMtMjk1MjcwNTQ3MGVj",
+          "weekNumber": 36,
+          "date": "2026-09-06",
+          "verseType": "PRO",
+          "text": "Nothing will be able to separate us from the love of God, which is in Christ Jesus our Lord.",
+          "reference": "Romans 8:39",
+          "translation": "NASB",
+          "assetFileName": "36_2026-09-06_romans_8_39.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6NmVlZTVmZjEtMjY1YS00YWNlLWJkYTctN2EwMWQ4YmMwNTEw",
+          "weekNumber": 37,
+          "date": "2026-09-13",
+          "verseType": "PRO",
+          "text": "Pick your favorite verse from Romans 8!",
+          "reference": "Romans 8",
+          "translation": "NASB",
+          "assetFileName": "37_2026-09-13_romans_8.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6M2M2MGUyMTctNWQxYi00ZDQ2LWFlMTktYTUzMzkzNmRjMWUz",
+          "weekNumber": 38,
+          "date": "2026-09-20",
+          "verseType": "PRO",
+          "text": "The Lord is my shepherd, I shall not want.",
+          "reference": "Psalm 23:1",
+          "translation": "NASB",
+          "assetFileName": "38_2026-09-20_psalm_23_1.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6MTExMGQ1YTMtYmU5Ny00OTUxLTkxZWItNGRjZjM1Y2UxMTUx",
+          "weekNumber": 39,
+          "date": "2026-09-27",
+          "verseType": "CMD",
+          "text": "He makes me lie down in green pastures...",
+          "reference": "Psalm 23:2A",
+          "translation": "NASB",
+          "assetFileName": "39_2026-09-27_psalm_23_2a.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6YWNkOGU1OTktMTc4NS00NTJjLThiNzAtNzVmNWQ2N2M3NWMw",
+          "weekNumber": 40,
+          "date": "2026-10-04",
+          "verseType": "PRO",
+          "text": "He leads me beside quiet waters.",
+          "reference": "Psalm 23:2B",
+          "translation": "NASB",
+          "assetFileName": "40_2026-10-04_psalm_23_2b.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6NTlmNmEzY2YtNWFhNy00NDViLWJlMmQtMTFjYjYwOGI3YzY2",
+          "weekNumber": 41,
+          "date": "2026-10-11",
+          "verseType": "PRO",
+          "text": "He restores my soul...",
+          "reference": "Psalm 23:3A",
+          "translation": "NASB",
+          "assetFileName": "41_2026-10-11_psalm_23_3a.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6OTAxZmExZjgtODM1My00MzM4LWI0Y2QtNWViZjI1ZTM3MGNj",
+          "weekNumber": 42,
+          "date": "2026-10-18",
+          "verseType": "PRO",
+          "text": "He guides me in the paths of righteousness for His name’s sake.",
+          "reference": "Psalm 23:3B",
+          "translation": "NASB",
+          "assetFileName": "42_2026-10-18_psalm_23_3b.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6Y2Y1MTczZGEtYzBhMC00MjQzLThlYzYtZTUyNjFiNzE5Mzkz",
+          "weekNumber": 43,
+          "date": "2026-10-25",
+          "verseType": "PRO",
+          "text": "Even though I walk through the valley of the shadow of death, I fear no evil, for You are with me...",
+          "reference": "Psalm 23:4A",
+          "translation": "NASB",
+          "assetFileName": "43_2026-10-25_psalm_23_4a.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6MzU1MDE2NGItYTg0MC00ODdlLTg1MDYtMGM5Y2FiODI5OTZi",
+          "weekNumber": 44,
+          "date": "2026-11-01",
+          "verseType": "PRO",
+          "text": "Your rod and Your staff, they comfort me.",
+          "reference": "Psalm 23:4B",
+          "translation": "NASB",
+          "assetFileName": "44_2026-11-01_psalm_23_4b.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6Y2U3MWU3OTAtOWU4ZS00ZWE2LTk2NmMtZTZhNDFiNTk3Zjhk",
+          "weekNumber": 45,
+          "date": "2026-11-08",
+          "verseType": "PRO",
+          "text": "You prepare a table before me in the presence of my enemies...",
+          "reference": "Psalm 23:5A",
+          "translation": "NASB",
+          "assetFileName": "45_2026-11-08_psalm_23_5a.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6MjNlNDhlOWQtYzUxOS00Mzc4LTk2YTctYjBiYWQzOTNjOTJl",
+          "weekNumber": 46,
+          "date": "2026-11-15",
+          "verseType": "PRO",
+          "text": "You have anointed my head with oil; My cup overflows.",
+          "reference": "Psalm 23:5B",
+          "translation": "NASB",
+          "assetFileName": "46_2026-11-15_psalm_23_5b.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6ZDRjYjg0MmItNDFmMS00ZWU3LWJlY2EtMmVhYzI2ODEwMzQz",
+          "weekNumber": 47,
+          "date": "2026-11-22",
+          "verseType": "PRO",
+          "text": "Surely goodness and lovingkindness will follow me all the days of my life...",
+          "reference": "Psalm 23:6A",
+          "translation": "NASB",
+          "assetFileName": "47_2026-11-22_psalm_23_6a.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6NWJhOTFlZGItNGM0Ni00MGUxLTk4MjQtNTdmYTE5N2QxNGU4",
+          "weekNumber": 48,
+          "date": "2026-11-29",
+          "verseType": "PRO",
+          "text": "And I will dwell in the house of the Lord forever.",
+          "reference": "Psalm 23:6B",
+          "translation": "NASB",
+          "assetFileName": "48_2026-11-29_psalm_23_6b.webp"
+        }
+      ]
+    },
+    {
+      "id": "preschool",
+      "label": "Preschool",
+      "year": 2026,
+      "verses": [
+        {
+          "id": "TWVtb3J5VmVyc2U6YzNkNTNiOTgtZDA4Ni00MDhjLWEzYTgtZmRkOTY4MjcxMzgx",
+          "weekNumber": 1,
+          "date": "2026-01-04",
+          "verseType": "PRO",
+          "text": "So do not worry about tomorrow; for tomorrow will care for itself. Each day has enough trouble of its own.",
+          "reference": "Matthew 6:34",
+          "translation": "NASB",
+          "assetFileName": "01_2026-01-04_matthew_6_34.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6NjRjMjdkN2YtYTNiNS00ZjEyLTk1MDAtNDMzNjVmNzE0YTE1",
+          "weekNumber": 2,
+          "date": "2026-01-11",
+          "verseType": "CMD",
+          "text": "Do not judge so that you will not be judged.",
+          "reference": "Matthew 7:1",
+          "translation": "NASB",
+          "assetFileName": "02_2026-01-11_matthew_7_1.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6OGIzYjNkYWItYTJmYS00MjM0LWE2ZWItODljMTQ2NDUyNThl",
+          "weekNumber": 3,
+          "date": "2026-01-18",
+          "verseType": "PRO",
+          "text": "Ask, and it will be given to you; seek, and you will find; knock, and it will be opened to you.",
+          "reference": "Matthew 7:7",
+          "translation": "NASB",
+          "assetFileName": "03_2026-01-18_matthew_7_7.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6NDNkZTZjMjgtZjhmNC00ODk5LThmZTctYTQ4MmQ3NjUyMjRh",
+          "weekNumber": 4,
+          "date": "2026-01-25",
+          "verseType": "CMD",
+          "text": "In everything, treat people the same way you want them to treat you.",
+          "reference": "Matthew 7:12",
+          "translation": "NASB",
+          "assetFileName": "04_2026-01-25_matthew_7_12.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6NmI1ZGNmMzEtNThiNy00NmExLTgzMGMtNDM1YzA4Mjc0M2E2",
+          "weekNumber": 5,
+          "date": "2026-02-01",
+          "verseType": "CMD",
+          "text": "The gate is small and the way is narrow that leads to life, and there are few who find it.",
+          "reference": "Matthew 7:14",
+          "translation": "NASB",
+          "assetFileName": "05_2026-02-01_matthew_7_14.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6NjYwYjIzYTctY2ZmNS00ZWE3LWE2OTUtMDA3ODAxZjc0Y2Vh",
+          "weekNumber": 6,
+          "date": "2026-02-08",
+          "verseType": "CMD",
+          "text": "You will know them by their fruits.",
+          "reference": "Matthew 7:16",
+          "translation": "NASB",
+          "assetFileName": "06_2026-02-08_matthew_7_16.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6MDkyNGFjZmYtYjZhNy00YjQxLTk4ZmMtMzUzMjZlZmYxZTQ2",
+          "weekNumber": 7,
+          "date": "2026-02-15",
+          "verseType": "CMD",
+          "text": "Not everyone who says to Me, 'Lord, Lord,' will enter the kingdom of heaven",
+          "reference": "Matthew 7:21a",
+          "translation": "NASB",
+          "assetFileName": "07_2026-02-15_matthew_7_21a.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6YWY1YTEzYmMtYmM1NC00YjU3LWFkOWYtNGRjZjgzNWZmMjMy",
+          "weekNumber": 8,
+          "date": "2026-02-22",
+          "verseType": "PRO",
+          "text": "But he who does the will of My Father who is in heaven will enter.",
+          "reference": "Matthew 7:21b",
+          "translation": "NASB",
+          "assetFileName": "08_2026-02-22_matthew_7_21b.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6OTE2ZDBkMTEtMTY1Yy00YzY1LTliNmItNTRiN2VmM2FiODk0",
+          "weekNumber": 9,
+          "date": "2026-03-01",
+          "verseType": "PRO",
+          "text": "Jesus stretched out His hand and touched him, saying, \"I am willing; be cleansed.\"",
+          "reference": "Matthew 8:3",
+          "translation": "NASB",
+          "assetFileName": "09_2026-03-01_matthew_8_3.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6MjA2NDM2YmYtMjZjMi00YTI5LTkwMzItMWJiMWM2NjIzZDU1",
+          "weekNumber": 10,
+          "date": "2026-03-08",
+          "verseType": "CMD",
+          "text": "Why are you afraid, you men of little faith?",
+          "reference": "Matthew 8:26a",
+          "translation": "NASB",
+          "assetFileName": "10_2026-03-08_matthew_8_26a.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6MTdiM2RhYTUtMTRlMy00OTA3LTlhMDItNDQ4NjU2NmNkYTI1",
+          "weekNumber": 11,
+          "date": "2026-03-15",
+          "verseType": "PRO",
+          "text": "Then He got up and rebuked the winds and the sea, and it became perfectly calm.",
+          "reference": "Matthew 8:26b",
+          "translation": "NASB",
+          "assetFileName": "11_2026-03-15_matthew_8_26b.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6OTVmNjNmNmMtYTFjNy00OTI5LWEyZGQtNWRlNWJlMTgzMzIy",
+          "weekNumber": 12,
+          "date": "2026-03-22",
+          "verseType": "PRO",
+          "text": "Take courage, son; your sins are forgiven.",
+          "reference": "Matthew 9:2",
+          "translation": "NASB",
+          "assetFileName": "12_2026-03-22_matthew_9_2.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6ZjE2ZDM5NDEtOTE1OC00MmEyLTg0ZjYtYjliZjkwOGY5ZjI2",
+          "weekNumber": 13,
+          "date": "2026-03-29",
+          "verseType": "CMD",
+          "text": "But go and learn what this means: 'I desire compassion, and not sacrifice,'",
+          "reference": "Matthew 9:13a",
+          "translation": "NASB",
+          "assetFileName": "13_2026-03-29_matthew_9_13a.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6M2Y0MDA4YTAtNmIzMy00NDgxLWIyYmUtMzEzNGRlYzc4YjA3",
+          "weekNumber": 14,
+          "date": "2026-04-05",
+          "verseType": "PRO",
+          "text": "for I did not come to call the righteous, but sinners.",
+          "reference": "Matthew 9:13b",
+          "translation": "NASB",
+          "assetFileName": "14_2026-04-05_matthew_9_13b.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6YzJjNzNiYWQtZDhmYS00ZTU2LWFlM2QtM2VlMDE4Yjc0NzMx",
+          "weekNumber": 15,
+          "date": "2026-04-12",
+          "verseType": "PRO",
+          "text": "Daughter, take courage; your faith has made you well.",
+          "reference": "Matthew 9:22",
+          "translation": "NASB",
+          "assetFileName": "15_2026-04-12_matthew_9_22.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6OGIwNTk5MTgtZWU2OC00NzRlLTkyZWMtYzYzODAyNmNlYTJj",
+          "weekNumber": 16,
+          "date": "2026-04-19",
+          "verseType": "PRO",
+          "text": "Jesus said to them, \"Do you believe that I am able to do this?\" They said to Him, \"Yes, Lord.\"",
+          "reference": "Matthew 9:28",
+          "translation": "NASB",
+          "assetFileName": "16_2026-04-19_matthew_9_28.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6YzAzYjQzMjMtODgzZi00YzNhLTg2NzctMWY0ZWRiNmM1Yjg1",
+          "weekNumber": 17,
+          "date": "2026-04-26",
+          "verseType": "CMD",
+          "text": "Plead with the Lord of the harvest to send out workers into His harvest.",
+          "reference": "Matthew 9:38",
+          "translation": "NASB",
+          "assetFileName": "17_2026-04-26_matthew_9_38.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6NTdmMjA1ZDYtMzJiNS00NjUyLThhODMtMDY2M2E5MWQxMGJm",
+          "weekNumber": 18,
+          "date": "2026-05-03",
+          "verseType": "CMD",
+          "text": "Freely you received, freely give.",
+          "reference": "Matthew 10:8",
+          "translation": "NASB",
+          "assetFileName": "18_2026-05-03_matthew_10_8.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6YzhhMzM3YTUtZTYxOS00MjFmLTg4N2YtNDMxYTAwNmJhYmJm",
+          "weekNumber": 19,
+          "date": "2026-05-10",
+          "verseType": "PRO",
+          "text": "The one who endures to the end will be saved.",
+          "reference": "Matthew 10:22",
+          "translation": "NASB",
+          "assetFileName": "19_2026-05-10_matthew_10_22.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6YmI5NGY1YTEtMGM2Mi00YjUzLTlkODYtYTMyOTQ2YjNmNDZm",
+          "weekNumber": 20,
+          "date": "2026-05-17",
+          "verseType": "PRO",
+          "text": "Don't be afraid of those who want to kill your body; they cannot touch your soul.",
+          "reference": "Matthew 10:28a",
+          "translation": "NASB",
+          "assetFileName": "20_2026-05-17_matthew_10_28a.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6YmZmNGI5MmUtMjc5MS00ZjlkLTk2MDUtNTViOTllNzJkODBk",
+          "weekNumber": 21,
+          "date": "2026-05-24",
+          "verseType": "PRO",
+          "text": "Fear only God, who can destroy both soul and body in hell.",
+          "reference": "Matthew 10:28b",
+          "translation": "NASB",
+          "assetFileName": "21_2026-05-24_matthew_10_28b.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6ODAzNDE5OTMtMDcyMS00ZjEyLTlmMTctOWRlZGI5OWViOGM0",
+          "weekNumber": 22,
+          "date": "2026-05-31",
+          "verseType": "PRO",
+          "text": "Everyone who confesses Me before men, I will also confess him before My Father who is in heaven.",
+          "reference": "Matthew 10:32",
+          "translation": "NASB",
+          "assetFileName": "22_2026-05-31_matthew_10_32.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6ZWY2ZWJkN2UtZWQwMS00NzBiLWFjMTEtNGE1MzRmYWY4NmVm",
+          "weekNumber": 23,
+          "date": "2026-06-07",
+          "verseType": "CMD",
+          "text": "He who loves father or mother more than Me is not worthy of Me; and he who loves son or daughter more than Me is not worthy of Me.",
+          "reference": "Matthew 10:37",
+          "translation": "NASB",
+          "assetFileName": "23_2026-06-07_matthew_10_37.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6ZmVhMTc3OTItNjM5ZC00ZDViLThkMjMtZjI3ZTkwNDMzZTky",
+          "weekNumber": 24,
+          "date": "2026-06-14",
+          "verseType": "CMD",
+          "text": "Whoever does not take his cross and follow after Me is not worthy of Me.",
+          "reference": "Matthew 10:38",
+          "translation": "NASB",
+          "assetFileName": "24_2026-06-14_matthew_10_38.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6NDFjN2Q0OWQtY2M2Mi00OWMwLTgzY2ItMDA5ODhmNmVkNTkw",
+          "weekNumber": 25,
+          "date": "2026-06-21",
+          "verseType": "CMD",
+          "text": "If you cling to your life, you will lose it; but if you give up your life for me, you will find it.",
+          "reference": "Matthew 10:39",
+          "translation": "NASB",
+          "assetFileName": "25_2026-06-21_matthew_10_39.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6NzQ3MDk1OWItYzE4NS00OTE2LTg1MzUtNTA3OWM3ZjI0Njdk",
+          "weekNumber": 26,
+          "date": "2026-06-28",
+          "verseType": "PRO",
+          "text": "If you receive righteous people because of their righteousness, you will be given a reward like theirs.",
+          "reference": "Matthew 10:41",
+          "translation": "NASB",
+          "assetFileName": "26_2026-06-28_matthew_10_41.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6MWVjODBjOWItOTNhMy00YTM2LThmYTktM2VjMDY2ZTdkOTZh",
+          "weekNumber": 27,
+          "date": "2026-07-05",
+          "verseType": "PRO",
+          "text": "If you give even a cup of cold water to one of the least of my followers, you will surely be rewarded.",
+          "reference": "Matthew 10:42",
+          "translation": "NASB",
+          "assetFileName": "27_2026-07-05_matthew_10_42.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6ZDE1NzU3ZGMtMjU0My00MDJmLWEzOWMtMDIyZDVlZTQ0NTA3",
+          "weekNumber": 28,
+          "date": "2026-07-12",
+          "verseType": "CMD",
+          "text": "Blessed is the one who is not offended by Me.",
+          "reference": "Matthew 11:6",
+          "translation": "NASB",
+          "assetFileName": "28_2026-07-12_matthew_11_6.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6NjBkOGZjYjQtNzRlOC00MzRlLWExNjctMmVkNWRiMWUzMmMz",
+          "weekNumber": 29,
+          "date": "2026-07-19",
+          "verseType": "PRO",
+          "text": "You have hidden these things from the wise and intelligent and have revealed them to infants.",
+          "reference": "Matthew 11:25",
+          "translation": "NASB",
+          "assetFileName": "29_2026-07-19_matthew_11_25.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6ZGQwZGI5N2YtMTA0Zi00Zjk0LThjNTItY2MxNzQ1NTgxNzU1",
+          "weekNumber": 30,
+          "date": "2026-07-26",
+          "verseType": "PRO",
+          "text": "Come to Me, all who are weary and heavy-laden, and I will give you rest.",
+          "reference": "Matthew 11:28",
+          "translation": "NASB",
+          "assetFileName": "30_2026-07-26_matthew_11_28.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6ODJjNjdmYmYtZDNiNC00YWUxLWFkYTAtMDRkODE1YTUxNjIz",
+          "weekNumber": 31,
+          "date": "2026-08-02",
+          "verseType": "PRO",
+          "text": "My yoke is easy and My burden is light.",
+          "reference": "Matthew 11:30",
+          "translation": "NASB",
+          "assetFileName": "31_2026-08-02_matthew_11_30.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6ZjhkZjQwMjEtYWQwNy00ZmJhLWFmOWYtZDQ3MWZjMTEwYWI4",
+          "weekNumber": 32,
+          "date": "2026-08-09",
+          "verseType": "PRO",
+          "text": "A battered reed He will not break off, And a smoldering wick He will not put out.",
+          "reference": "Matthew 12:20",
+          "translation": "NASB",
+          "assetFileName": "32_2026-08-09_matthew_12_20.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6NGViZTg0NTMtN2ZiZi00MGUzLTkxY2QtMjBmMjQxMmFjZWJl",
+          "weekNumber": 33,
+          "date": "2026-08-16",
+          "verseType": "CMD",
+          "text": "Every careless word that people speak, they shall give an accounting for it in the day of judgment.",
+          "reference": "Matthew 12:36",
+          "translation": "NASB",
+          "assetFileName": "33_2026-08-16_matthew_12_36.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6ZjdjNGE4ODItM2VhNC00NTg0LWJhYWEtOTdlOTE0MTY1N2I3",
+          "weekNumber": 34,
+          "date": "2026-08-23",
+          "verseType": "CMD",
+          "text": "Anyone who does the will of my Father in heaven is my brother and sister and mother!",
+          "reference": "Matthew 12:50",
+          "translation": "NASB",
+          "assetFileName": "34_2026-08-23_matthew_12_50.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6N2RjZjkyMGItYjMwOS00MzM4LWI1NDAtNzY3MGFkMWNlM2Zm",
+          "weekNumber": 35,
+          "date": "2026-08-30",
+          "verseType": "PRO",
+          "text": "For whoever has, to him more shall be given, and he will have an abundance.",
+          "reference": "Matthew 13:12",
+          "translation": "NASB",
+          "assetFileName": "35_2026-08-30_matthew_13_12.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6YWI2MGE5MGMtMmEzNi00MmYxLTk5YWEtNzBjM2NkZjBjMWMx",
+          "weekNumber": 36,
+          "date": "2026-09-06",
+          "verseType": "PRO",
+          "text": "But blessed are your eyes, because they see; and your ears, because they hear.",
+          "reference": "Matthew 13:16",
+          "translation": "NASB",
+          "assetFileName": "36_2026-09-06_matthew_13_16.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6OThkMGQxZjMtNGIyNy00OGJhLTkzYjAtZjI4NWE1MDVjYTlh",
+          "weekNumber": 37,
+          "date": "2026-09-13",
+          "verseType": "CMD",
+          "text": "The cares of the world choke the word, and it becomes unfruitful.",
+          "reference": "Matthew 13:22",
+          "translation": "NASB",
+          "assetFileName": "37_2026-09-13_matthew_13_22.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6M2JjYWZlZmUtMDlmOS00N2MwLTgzMzYtZjUxOGJjZTcwNjYx",
+          "weekNumber": 38,
+          "date": "2026-09-20",
+          "verseType": "CMD",
+          "text": "He did not do many miracles there because of their unbelief.",
+          "reference": "Matthew 13:58",
+          "translation": "NASB",
+          "assetFileName": "38_2026-09-20_matthew_13_58.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6OGFiZTI1NDEtOWYwNS00YWY4LTliYzctNGE5N2RiZGM1ZWMy",
+          "weekNumber": 39,
+          "date": "2026-09-27",
+          "verseType": "PRO",
+          "text": "After He had sent the crowds away, He went up on the mountain by Himself to pray.",
+          "reference": "Matthew 14:23",
+          "translation": "NASB",
+          "assetFileName": "39_2026-09-27_matthew_14_23.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6NDQ3NWUzNTMtMWU3Yi00OGY5LTg2MTYtOGFmYWUyOWE3ZGJm",
+          "weekNumber": 40,
+          "date": "2026-10-04",
+          "verseType": "PRO",
+          "text": "Jesus immediately reached out His hand and took hold of him.",
+          "reference": "Matthew 14:31",
+          "translation": "NASB",
+          "assetFileName": "40_2026-10-04_matthew_14_31.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6NDQ4YmQxYzAtNmFmMS00MTAyLTg1NjItYmNhZDQzOTExOWFm",
+          "weekNumber": 41,
+          "date": "2026-10-11",
+          "verseType": "PRO",
+          "text": "Every plant which My heavenly Father did not plant shall be uprooted.",
+          "reference": "Matthew 15:13",
+          "translation": "NASB",
+          "assetFileName": "41_2026-10-11_matthew_15_13.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6MDNiYjBiNGYtMDNiNi00MTczLThlMDgtMzE1ODI3MGQ0ZGQy",
+          "weekNumber": 42,
+          "date": "2026-10-18",
+          "verseType": "PRO",
+          "text": "Even the dogs eat the crumbs that fall from their master's table.",
+          "reference": "Matthew 15:27",
+          "translation": "NASB",
+          "assetFileName": "42_2026-10-18_matthew_15_27.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6MmZiOWZkNDQtNGU2Yy00MGZkLWFjZTctOThlNzdlMzQ3YTFh",
+          "weekNumber": 43,
+          "date": "2026-10-25",
+          "verseType": "PRO",
+          "text": "I am unwilling to send them away hungry, lest they faint on the way.",
+          "reference": "Matthew 15:32",
+          "translation": "NASB",
+          "assetFileName": "43_2026-10-25_matthew_15_32.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6MzEwZGMyOTYtNWQ1YS00ZDQ1LTk3ZWItMDU1OGEzMWIwODNl",
+          "weekNumber": 44,
+          "date": "2026-11-01",
+          "verseType": "PRO",
+          "text": "Jesus said to them, \"But who do you say that I am?\"",
+          "reference": "Matthew 16:15",
+          "translation": "NASB",
+          "assetFileName": "44_2026-11-01_matthew_16_15.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6MmNhMTZiNGYtMTRlYy00Y2QwLTlmM2EtZWYyYWQwODlmZjIx",
+          "weekNumber": 45,
+          "date": "2026-11-08",
+          "verseType": "PRO",
+          "text": "You are the Christ, the Son of the Living God.",
+          "reference": "Matthew 16:16",
+          "translation": "NASB",
+          "assetFileName": "45_2026-11-08_matthew_16_16.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6Y2M3ZTVhYTYtMWNmNC00MTIzLWEzYTYtODRiZDQ0MjczMjA4",
+          "weekNumber": 46,
+          "date": "2026-11-15",
+          "verseType": "PRO",
+          "text": "I will build my church, and the gates of hell shall not prevail against it.",
+          "reference": "Matthew 16:18",
+          "translation": "NASB",
+          "assetFileName": "46_2026-11-15_matthew_16_18.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6Yzg2MWUwOWMtMmNkYy00MGEyLTkxMzEtNTU5M2NlNDI4Zjcw",
+          "weekNumber": 47,
+          "date": "2026-11-22",
+          "verseType": "CMD",
+          "text": "Get behind Me, Satan! You are a stumbling block to Me; for you are not setting your mind on God's interests, but man's.",
+          "reference": "Matthew 16:23",
+          "translation": "NASB",
+          "assetFileName": "47_2026-11-22_matthew_16_23.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6MmMzYWJiY2EtM2VjNS00M2YxLWI1MGEtNTE2YmM5OWQ3Mjli",
+          "weekNumber": 48,
+          "date": "2026-11-29",
+          "verseType": "CMD",
+          "text": "This kind does not go out except by prayer and fasting.",
+          "reference": "Matthew 17:21",
+          "translation": "NASB",
+          "assetFileName": "48_2026-11-29_matthew_17_21.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6N2QxZjRiOWQtYjBiOC00ZDRhLWFhYjctZDhjMGE2MWM0NmIw",
+          "weekNumber": 49,
+          "date": "2026-12-06",
+          "verseType": "CMD",
+          "text": "Whoever humbles himself like this child is the greatest in the kingdom of heaven.",
+          "reference": "Matthew 18:4",
+          "translation": "NASB",
+          "assetFileName": "49_2026-12-06_matthew_18_4.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6YmU0ZDI1Y2YtZTZmNy00ZDk5LTgzNDUtNmM4YTI0NTA1NmQy",
+          "weekNumber": 50,
+          "date": "2026-12-13",
+          "verseType": "CMD",
+          "text": "Anyone who welcomes a little child on My behalf is welcoming Me.",
+          "reference": "Matthew 18:5",
+          "translation": "NASB",
+          "assetFileName": "50_2026-12-13_matthew_18_5.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6NDdmYzVkMDMtODM5MS00NDU3LTkxODMtNjdjMjVlYzY3YWU4",
+          "weekNumber": 51,
+          "date": "2026-12-20",
+          "verseType": "CMD",
+          "text": "Woe to the one through whom the stumbling block comes!",
+          "reference": "Matthew 18:7",
+          "translation": "NASB",
+          "assetFileName": "51_2026-12-20_matthew_18_7.webp"
+        },
+        {
+          "id": "TWVtb3J5VmVyc2U6NTg2NTk2NWItNTQ4Yy00ZjUyLWIzYzEtNTNjZGYyYzViYzBi",
+          "weekNumber": 52,
+          "date": "2026-12-27",
+          "verseType": "CMD",
+          "text": "See that you do not despise one of these little ones.",
+          "reference": "Matthew 18:10",
+          "translation": "NASB",
+          "assetFileName": "52_2026-12-27_matthew_18_10.webp"
+        }
+      ]
+    }
+  ]
+}

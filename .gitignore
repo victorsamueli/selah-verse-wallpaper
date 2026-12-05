@@ -1,0 +1,29 @@
+# Gradle / Android
+.gradle/
+**/build/
+local.properties
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+*.keystore
+*.jks
+captures/
+.navigation/
+output.json
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Python / Packaging intermediates
+__pycache__/
+*.pyc
+.venv/
+raw_artworks/
+
+# OS
+.DS_Store
+Thumbs.db
