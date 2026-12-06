@@ -1,5 +1,6 @@
 package church.rlcf.versewallpaper
 
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -9,12 +10,15 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.HelpOutline
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.CollectionsBookmark
-import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -26,12 +30,18 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import church.rlcf.versewallpaper.ui.ListsScreen
+import androidx.compose.ui.text.font.FontWeight
+import church.rlcf.versewallpaper.ui.DatabaseScreen
+import church.rlcf.versewallpaper.ui.GuidedTourDialog
+import church.rlcf.versewallpaper.ui.HomeScreen
 import church.rlcf.versewallpaper.ui.MainViewModel
-import church.rlcf.versewallpaper.ui.ScheduleScreen
+import church.rlcf.versewallpaper.ui.QuickSaveVerseDialog
+import church.rlcf.versewallpaper.ui.SettingsBottomSheet
+import church.rlcf.versewallpaper.ui.StudioPreviewMode
 import church.rlcf.versewallpaper.ui.StudioScreen
 import church.rlcf.versewallpaper.ui.theme.CosmosVerseTheme
 
@@ -41,6 +51,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        handleShareIntent(intent)
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
@@ -52,9 +63,23 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleShareIntent(intent)
+    }
+
     override fun onResume() {
         super.onResume()
         viewModel.refreshSystemState()
+    }
+
+    private fun handleShareIntent(intent: Intent?) {
+        if (intent?.action == Intent.ACTION_SEND && intent.type?.startsWith("text/") == true) {
+            val sharedText = intent.getStringExtra(Intent.EXTRA_TEXT)
+            viewModel.handleIncomingSharedText(sharedText)
+            intent.action = null
+        }
     }
 }
 
@@ -64,6 +89,7 @@ private fun SelahApp(viewModel: MainViewModel) {
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     var selectedTab by remember { mutableIntStateOf(0) }
+    var showSettingsSheet by remember { mutableStateOf(false) }
 
     LaunchedEffect(viewModel) {
         viewModel.messages.collect { message ->
@@ -74,7 +100,23 @@ private fun SelahApp(viewModel: MainViewModel) {
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("Selah") },
+                navigationIcon = {
+                    IconButton(onClick = viewModel::openGuidedTour) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.HelpOutline,
+                            contentDescription = "Guided Tour",
+                        )
+                    }
+                },
+                title = { Text("Selah", fontWeight = FontWeight.SemiBold) },
+                actions = {
+                    IconButton(onClick = { showSettingsSheet = true }) {
+                        Icon(
+                            imageVector = Icons.Rounded.Settings,
+                            contentDescription = "Schedule & Settings",
+                        )
+                    }
+                },
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -83,26 +125,40 @@ private fun SelahApp(viewModel: MainViewModel) {
                 NavigationBarItem(
                     selected = selectedTab == 0,
                     onClick = { selectedTab = 0 },
-                    icon = { Icon(Icons.Rounded.AutoAwesome, contentDescription = null) },
-                    label = { Text("Studio") },
+                    icon = { Icon(Icons.Rounded.Home, contentDescription = null) },
+                    label = { Text("Home") },
                 )
                 NavigationBarItem(
                     selected = selectedTab == 1,
                     onClick = { selectedTab = 1 },
-                    icon = { Icon(Icons.Rounded.CollectionsBookmark, contentDescription = null) },
-                    label = { Text("Lists") },
+                    icon = { Icon(Icons.Rounded.AutoAwesome, contentDescription = null) },
+                    label = { Text("Studio") },
                 )
                 NavigationBarItem(
                     selected = selectedTab == 2,
                     onClick = { selectedTab = 2 },
-                    icon = { Icon(Icons.Rounded.Schedule, contentDescription = null) },
-                    label = { Text("Schedule") },
+                    icon = { Icon(Icons.AutoMirrored.Rounded.MenuBook, contentDescription = null) },
+                    label = { Text("Database") },
                 )
             }
         },
     ) { innerPadding ->
         when (selectedTab) {
-            0 -> StudioScreen(
+            0 -> HomeScreen(
+                uiState = uiState,
+                onToggleWallpaper = viewModel::toggleWallpaperOutput,
+                onToggleWidget = viewModel::toggleWidgetOutput,
+                onOpenStudioWallpaper = {
+                    viewModel.setPreviewMode(StudioPreviewMode.WALLPAPER)
+                    selectedTab = 1
+                },
+                onOpenStudioWidget = {
+                    viewModel.setPreviewMode(StudioPreviewMode.WIDGET)
+                    selectedTab = 1
+                },
+                modifier = Modifier.padding(innerPadding),
+            )
+            1 -> StudioScreen(
                 uiState = uiState,
                 onPreviewModeChange = viewModel::setPreviewMode,
                 onStyleChange = viewModel::updateStyle,
@@ -114,31 +170,48 @@ private fun SelahApp(viewModel: MainViewModel) {
                 onApplyOutput = viewModel::applyCurrentOutput,
                 modifier = Modifier.padding(innerPadding),
             )
-            1 -> ListsScreen(
+            else -> DatabaseScreen(
                 uiState = uiState,
                 onSelectList = viewModel::selectList,
                 onSelectVerse = { verse ->
                     viewModel.selectAndPinVerse(verse)
                     selectedTab = 0
                 },
-                onCreateCustomList = viewModel::createCustomList,
+                onCreateCustomDatabase = viewModel::createCustomList,
                 onImportDelimitedUri = viewModel::importDelimitedUri,
-                onDeleteCustomList = viewModel::deleteCustomList,
-                onAddCustomVerse = viewModel::addCustomVerse,
+                onDeleteCustomDatabase = viewModel::deleteCustomList,
                 onDeleteCustomVerse = viewModel::deleteCustomVerse,
+                onOpenQuickSave = viewModel::openQuickSave,
                 sampleCsvProvider = viewModel::sampleCsvContent,
                 modifier = Modifier.padding(innerPadding),
             )
-            else -> ScheduleScreen(
-                uiState = uiState,
-                onOutputModeSelected = viewModel::setOutputMode,
-                onTargetSelected = viewModel::selectTarget,
-                onToggleAutoSwitch = viewModel::toggleAutoSwitch,
-                onPinWidget = viewModel::pinWidgetToHomeScreen,
-                onDownloadPack = viewModel::downloadPack,
-                onDeletePack = viewModel::deletePack,
-                modifier = Modifier.padding(innerPadding),
-            )
         }
+    }
+
+    if (uiState.showGuidedTour) {
+        GuidedTourDialog(onDismiss = viewModel::dismissGuidedTour)
+    }
+
+    if (showSettingsSheet) {
+        SettingsBottomSheet(
+            uiState = uiState,
+            onDismiss = { showSettingsSheet = false },
+            onTargetSelected = viewModel::selectTarget,
+            onToggleAutoSwitch = viewModel::toggleAutoSwitch,
+            onPinWidget = viewModel::pinWidgetToHomeScreen,
+            onDownloadPack = viewModel::downloadPack,
+            onDeletePack = viewModel::deletePack,
+        )
+    }
+
+    uiState.pendingQuickSave?.let { quick ->
+        QuickSaveVerseDialog(
+            initialRawText = quick.rawText,
+            customDatabases = uiState.customDatabases,
+            activeCustomDbId = uiState.activeList?.takeIf { it.isCustom }?.id,
+            showPasteBox = quick.showPasteBox,
+            onDismiss = viewModel::dismissQuickSave,
+            onSave = viewModel::saveQuickVerse,
+        )
     }
 }

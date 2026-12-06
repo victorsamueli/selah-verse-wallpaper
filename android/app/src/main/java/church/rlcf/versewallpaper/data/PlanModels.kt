@@ -26,11 +26,25 @@ enum class WallpaperTarget(val label: String) {
 enum class OutputMode(val label: String) {
     WALLPAPER_ONLY("Wallpaper Only"),
     WIDGET_ONLY("Widget Only"),
-    BOTH("Both");
+    BOTH("Both"),
+    NONE("Paused");
+
+    val isWallpaperEnabled: Boolean
+        get() = this == WALLPAPER_ONLY || this == BOTH
+
+    val isWidgetEnabled: Boolean
+        get() = this == WIDGET_ONLY || this == BOTH
 
     companion object {
         fun fromName(name: String?): OutputMode =
             entries.firstOrNull { it.name == name } ?: BOTH
+
+        fun fromFlags(wallpaperEnabled: Boolean, widgetEnabled: Boolean): OutputMode = when {
+            wallpaperEnabled && widgetEnabled -> BOTH
+            wallpaperEnabled -> WALLPAPER_ONLY
+            widgetEnabled -> WIDGET_ONLY
+            else -> NONE
+        }
     }
 }
 

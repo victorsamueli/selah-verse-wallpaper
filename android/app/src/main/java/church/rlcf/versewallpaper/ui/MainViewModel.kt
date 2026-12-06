@@ -52,6 +52,11 @@ data class PackStatusUi(
     val downloadedMb: String,
 )
 
+data class PendingQuickSave(
+    val rawText: String?,
+    val showPasteBox: Boolean,
+)
+
 data class MainUiState(
     val prefs: UserPrefsState = UserPrefsState(),
     val allLists: List<PlanData> = emptyList(),
@@ -68,7 +73,12 @@ data class MainUiState(
     val nextSundayFormatted: String = "",
     val canScheduleExactAlarms: Boolean = true,
     val hasPlacedWidgets: Boolean = false,
-)
+    val showGuidedTour: Boolean = false,
+    val pendingQuickSave: PendingQuickSave? = null,
+) {
+    val customDatabases: List<PlanData>
+        get() = allLists.filter { it.isCustom }
+}
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -82,6 +92,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _previewMode = MutableStateFlow(StudioPreviewMode.WALLPAPER)
     private val _downloadStates = MutableStateFlow<Map<PlanId, DownloadState>>(emptyMap())
     private val _refreshTick = MutableStateFlow(0)
+    private val _tourOverride = MutableStateFlow<Boolean?>(null)
+    private val _pendingQuickSave = MutableStateFlow<PendingQuickSave?>(null)
     private val _uiState = MutableStateFlow(MainUiState())
     val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()
 
@@ -97,7 +109,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 _previewMode,
                 _downloadStates,
                 _refreshTick,
-            ) { prefState, previewMode, downloads, _ ->
+                _tourOverride,
+                _pendingQuickSave,
+            ) { values ->
+                val prefState = values[0] as UserPrefsState
+                val previewMode = values[1] as StudioPreviewMode
+                @Suppress("UNCHECKED_CAST")
+                val downloads = values[2] as Map<PlanId, DownloadState>
+                val tourOverride = values[4] as Boolean?
+                val quickSave = values[5] as PendingQuickSave?
+
                 val lists = withContext(Dispatchers.IO) { repo.loadAllLists() }
                 val activeList = lists.firstOrNull { it.id == prefState.selectedListId } ?: lists.first()
                 val activeVerse = repo.getActiveVerse(activeList.id, prefState.pinnedVerseId, LocalDate.now())
@@ -132,10 +153,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     nextSundayFormatted = nextSunday,
                     canScheduleExactAlarms = SundayMidnightScheduler.canScheduleExactAlarms(application),
                     hasPlacedWidgets = SelahWidgetProvider.hasPlacedWidgets(application),
+                    showGuidedTour = tourOverride ?: !prefState.hasCompletedOnboarding,
+                    pendingQuickSave = quickSave,
                 )
             }.collect { next ->
                 _uiState.value = next
-                if (next.prefs.autoSwitchEnabled) {
+                if (next.prefs.autoSwitchEnabled && next.prefs.outputMode != OutputMode.NONE) {
                     SundayMidnightScheduler.scheduleNext(application)
                 }
                 next.activeVerse?.let { verse ->
@@ -165,6 +188,120 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 wall to wid
             }
             _uiState.update { it.copy(wallpaperPreviewBitmap = wallBmp, widgetPreviewBitmap = widgetBmp) }
+        }
+    }
+
+    fun openGuidedTour() {
+        _tourOverride.value = true
+    }
+
+    fun dismissGuidedTour() {
+        _tourOverride.value = false
+        viewModelScope.launch { prefs.setOnboardingCompleted(true) }
+    }
+
+    fun openQuickSave(rawText: String?, showPasteBox: Boolean) {
+        _pendingQuickSave.value = PendingQuickSave(rawText = rawText, showPasteBox = showPasteBox)
+    }
+
+    fun dismissQuickSave() {
+        _pendingQuickSave.value = null
+    }
+
+    fun handleIncomingSharedText(sharedText: String?) {
+        if (sharedText.isNullOrBlank()) return
+        _pendingQuickSave.value = PendingQuickSave(rawText = sharedText, showPasteBox = true)
+    }
+
+    fun saveQuickVerse(
+        targetDbId: String?,
+        newDbName: String?,
+        text: String,
+        reference: String,
+        tagsRaw: String,
+        translation: String,
+        applyImmediately: Boolean,
+    ) {
+        val cleanText = text.trim()
+        val cleanRef = reference.trim()
+        if (cleanText.isEmpty() || cleanRef.isEmpty()) {
+            _messages.tryEmit("Verse text and reference are required")
+            return
+        }
+        val tags = tagsRaw.split(',', ';', '|')
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .distinct()
+
+        viewModelScope.launch {
+            val dbId = withContext(Dispatchers.IO) {
+                val targetList = if (!targetDbId.isNullOrBlank()) {
+                    repo.getList(targetDbId)
+                } else {
+                    repo.createCustomList(newDbName?.trim().orEmpty().ifEmpty { "My Custom Database" })
+                }
+                val newVerse = VerseItem(
+                    id = "custom_${UUID.randomUUID()}",
+                    weekNumber = targetList.verses.size + 1,
+                    text = cleanText,
+                    reference = cleanRef,
+                    translation = translation.trim(),
+                    tags = tags,
+                )
+                repo.addOrUpdateCustomVerse(targetList.id, newVerse)
+                prefs.setSelectedList(targetList.id, clearPin = false)
+                prefs.setPinnedVerse(newVerse.id)
+                targetList.label to newVerse
+            }
+
+            _pendingQuickSave.value = null
+            _refreshTick.update { it + 1 }
+
+            if (applyImmediately) {
+                applyVerseToActiveOutputs(dbId.second)
+            } else {
+                _messages.tryEmit("Saved $cleanRef to '${dbId.first}'")
+            }
+        }
+    }
+
+    fun toggleWallpaperOutput(enabled: Boolean) {
+        viewModelScope.launch {
+            val current = _uiState.value.prefs
+            val nextMode = OutputMode.fromFlags(
+                wallpaperEnabled = enabled,
+                widgetEnabled = current.outputMode.isWidgetEnabled,
+            )
+            prefs.setOutputMode(nextMode)
+            if (enabled) {
+                _uiState.value.activeVerse?.let { verse ->
+                    applyWallpaperBitmap(verse, current.selectedBackdropId, current.style, current.target)
+                    _messages.tryEmit("Wallpaper ON · Applied ${verse.reference}")
+                }
+            } else {
+                _messages.tryEmit("Wallpaper updates paused")
+            }
+        }
+    }
+
+    fun toggleWidgetOutput(enabled: Boolean) {
+        viewModelScope.launch {
+            val current = _uiState.value.prefs
+            val nextMode = OutputMode.fromFlags(
+                wallpaperEnabled = current.outputMode.isWallpaperEnabled,
+                widgetEnabled = enabled,
+            )
+            prefs.setOutputMode(nextMode)
+            if (enabled) {
+                SelahWidgetProvider.updateAllWidgets(getApplication())
+                if (!SelahWidgetProvider.hasPlacedWidgets(getApplication())) {
+                    pinWidgetToHomeScreen()
+                } else {
+                    _messages.tryEmit("Home Widget ON · Updated")
+                }
+            } else {
+                _messages.tryEmit("Home Widget updates paused")
+            }
         }
     }
 
@@ -209,7 +346,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun selectList(listId: String) {
         viewModelScope.launch {
             prefs.setSelectedList(listId, clearPin = true)
-            if (_uiState.value.prefs.outputMode != OutputMode.WALLPAPER_ONLY) {
+            if (_uiState.value.prefs.outputMode.isWidgetEnabled) {
                 SelahWidgetProvider.updateAllWidgets(getApplication())
             }
         }
@@ -218,7 +355,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun selectAndPinVerse(verse: VerseItem) {
         viewModelScope.launch {
             prefs.setPinnedVerse(verse.id)
-            if (_uiState.value.prefs.outputMode != OutputMode.WALLPAPER_ONLY) {
+            if (_uiState.value.prefs.outputMode.isWidgetEnabled) {
                 SelahWidgetProvider.updateAllWidgets(getApplication())
             }
         }
@@ -227,7 +364,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun clearPinnedVerse() {
         viewModelScope.launch {
             prefs.setPinnedVerse(null)
-            if (_uiState.value.prefs.outputMode != OutputMode.WALLPAPER_ONLY) {
+            if (_uiState.value.prefs.outputMode.isWidgetEnabled) {
                 SelahWidgetProvider.updateAllWidgets(getApplication())
             }
         }
@@ -238,7 +375,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val created = repo.createCustomList(name)
             prefs.setSelectedList(created.id, clearPin = true)
             _refreshTick.update { it + 1 }
-            _messages.tryEmit("Created list '${created.label}'")
+            _messages.tryEmit("Created database '${created.label}'")
         }
     }
 
@@ -272,48 +409,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 prefs.setSelectedList(PlanId.ADULT.slug, clearPin = true)
             }
             _refreshTick.update { it + 1 }
-            _messages.tryEmit("Deleted custom list")
-        }
-    }
-
-    fun addCustomVerse(
-        targetListId: String,
-        text: String,
-        reference: String,
-        tagsRaw: String,
-        translation: String,
-    ) {
-        val cleanText = text.trim()
-        val cleanRef = reference.trim()
-        if (cleanText.isEmpty() || cleanRef.isEmpty()) {
-            _messages.tryEmit("Verse text and reference are required")
-            return
-        }
-        val tags = tagsRaw.split(',', ';', '|')
-            .map { it.trim() }
-            .filter { it.isNotEmpty() }
-            .distinct()
-
-        viewModelScope.launch(Dispatchers.IO) {
-            val currentList = repo.getList(targetListId)
-            val listToUse = if (currentList.isCustom) {
-                currentList
-            } else {
-                repo.createCustomList("My Custom Verses")
-            }
-            val newVerse = VerseItem(
-                id = "custom_${UUID.randomUUID()}",
-                weekNumber = listToUse.verses.size + 1,
-                text = cleanText,
-                reference = cleanRef,
-                translation = translation.trim(),
-                tags = tags,
-            )
-            repo.addOrUpdateCustomVerse(listToUse.id, newVerse)
-            prefs.setSelectedList(listToUse.id, clearPin = false)
-            prefs.setPinnedVerse(newVerse.id)
-            _refreshTick.update { it + 1 }
-            _messages.tryEmit("Added $cleanRef to '${listToUse.label}'")
+            _messages.tryEmit("Deleted custom database")
         }
     }
 
@@ -329,17 +425,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun sampleCsvContent(): String = DelimitedVerseParser.generateSampleCsv()
-
-    fun setOutputMode(mode: OutputMode) {
-        viewModelScope.launch {
-            prefs.setOutputMode(mode)
-            if (mode == OutputMode.WIDGET_ONLY) {
-                _previewMode.value = StudioPreviewMode.WIDGET
-            } else if (mode == OutputMode.WALLPAPER_ONLY) {
-                _previewMode.value = StudioPreviewMode.WALLPAPER
-            }
-        }
-    }
 
     fun selectTarget(target: WallpaperTarget) {
         viewModelScope.launch { prefs.setTarget(target) }
@@ -359,48 +444,61 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun applyCurrentOutput() {
-        val state = _uiState.value
-        val verse = state.activeVerse ?: return
-        if (state.isApplying) return
-
+        val verse = _uiState.value.activeVerse ?: return
         viewModelScope.launch {
-            _uiState.update { it.copy(isApplying = true) }
-            try {
-                val mode = state.prefs.outputMode
-                val shouldApplyWallpaper = mode == OutputMode.WALLPAPER_ONLY || mode == OutputMode.BOTH
-                val shouldUpdateWidget = mode == OutputMode.WIDGET_ONLY || mode == OutputMode.BOTH
+            applyVerseToActiveOutputs(verse)
+        }
+    }
 
-                if (shouldApplyWallpaper) {
-                    val fullBitmap = withContext(Dispatchers.Default) {
-                        wallpaperRenderer.renderForDevice(
-                            backdropId = state.prefs.selectedBackdropId,
-                            verse = verse,
-                            style = state.prefs.style,
-                        )
-                    }
-                    try {
-                        applier.applyBitmap(fullBitmap, state.prefs.target)
-                    } finally {
-                        fullBitmap.recycle()
-                    }
-                }
+    private suspend fun applyVerseToActiveOutputs(verse: VerseItem) {
+        val state = _uiState.value
+        if (state.isApplying) return
+        _uiState.update { it.copy(isApplying = true) }
+        try {
+            val mode = state.prefs.outputMode
+            val applyWall = mode.isWallpaperEnabled || mode == OutputMode.NONE
+            val applyWidget = mode.isWidgetEnabled
 
-                if (shouldUpdateWidget) {
-                    SelahWidgetProvider.updateAllWidgets(getApplication())
+            if (applyWall) {
+                if (mode == OutputMode.NONE) {
+                    prefs.setOutputMode(OutputMode.WALLPAPER_ONLY)
                 }
-
-                prefs.recordApplied(verse.id)
-                val msg = when (mode) {
-                    OutputMode.WALLPAPER_ONLY -> "Applied ${verse.reference} to ${state.prefs.target.label}"
-                    OutputMode.WIDGET_ONLY -> "Updated Home Widget with ${verse.reference}"
-                    OutputMode.BOTH -> "Applied ${verse.reference} to ${state.prefs.target.label} & Widget"
-                }
-                _messages.tryEmit(msg)
-            } catch (t: Throwable) {
-                _messages.tryEmit("Failed to apply: ${t.message}")
-            } finally {
-                _uiState.update { it.copy(isApplying = false) }
+                applyWallpaperBitmap(verse, state.prefs.selectedBackdropId, state.prefs.style, state.prefs.target)
             }
+            if (applyWidget) {
+                SelahWidgetProvider.updateAllWidgets(getApplication())
+            }
+            prefs.recordApplied(verse.id)
+            val msg = when {
+                applyWall && applyWidget -> "Applied ${verse.reference} to ${state.prefs.target.label} & Widget"
+                applyWidget -> "Updated Home Widget with ${verse.reference}"
+                else -> "Applied ${verse.reference} to ${state.prefs.target.label}"
+            }
+            _messages.tryEmit(msg)
+        } catch (t: Throwable) {
+            _messages.tryEmit("Failed to apply: ${t.message}")
+        } finally {
+            _uiState.update { it.copy(isApplying = false) }
+        }
+    }
+
+    private suspend fun applyWallpaperBitmap(
+        verse: VerseItem,
+        backdropId: String,
+        style: StudioStyle,
+        target: WallpaperTarget,
+    ) {
+        val fullBitmap = withContext(Dispatchers.Default) {
+            wallpaperRenderer.renderForDevice(
+                backdropId = backdropId,
+                verse = verse,
+                style = style,
+            )
+        }
+        try {
+            applier.applyBitmap(fullBitmap, target)
+        } finally {
+            fullBitmap.recycle()
         }
     }
 

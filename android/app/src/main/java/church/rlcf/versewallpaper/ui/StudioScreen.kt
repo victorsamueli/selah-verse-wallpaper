@@ -200,7 +200,7 @@ fun StudioScreen(
                         val label = when (uiState.prefs.outputMode) {
                             OutputMode.WALLPAPER_ONLY -> "Apply"
                             OutputMode.WIDGET_ONLY -> "Update"
-                            OutputMode.BOTH -> "Apply"
+                            OutputMode.BOTH, OutputMode.NONE -> "Apply"
                         }
                         Text(label, fontWeight = FontWeight.SemiBold)
                     }

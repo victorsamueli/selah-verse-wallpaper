@@ -1,5 +1,7 @@
 package church.rlcf.versewallpaper.ui
 
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -23,6 +25,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.CreateNewFolder
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Search
@@ -30,6 +33,7 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.UploadFile
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
@@ -53,20 +57,19 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import church.rlcf.versewallpaper.data.PlanData
 import church.rlcf.versewallpaper.data.VerseItem
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ListsScreen(
+fun DatabaseScreen(
     uiState: MainUiState,
     onSelectList: (String) -> Unit,
     onSelectVerse: (VerseItem) -> Unit,
-    onCreateCustomList: (String) -> Unit,
+    onCreateCustomDatabase: (String) -> Unit,
     onImportDelimitedUri: (String, Uri) -> Unit,
-    onDeleteCustomList: (String) -> Unit,
-    onAddCustomVerse: (listId: String, text: String, reference: String, tags: String, translation: String) -> Unit,
+    onDeleteCustomDatabase: (String) -> Unit,
     onDeleteCustomVerse: (listId: String, verseId: String) -> Unit,
+    onOpenQuickSave: (rawText: String?, showPasteBox: Boolean) -> Unit,
     sampleCsvProvider: () -> String,
     modifier: Modifier = Modifier,
 ) {
@@ -75,16 +78,15 @@ fun ListsScreen(
     var selectedTag by remember { mutableStateOf("All") }
 
     var pendingImportUri by remember { mutableStateOf<Uri?>(null) }
-    var importListName by remember { mutableStateOf("Custom List") }
-    var showNewListDialog by remember { mutableStateOf(false) }
-    var newListName by remember { mutableStateOf("") }
-    var showAddVerseDialog by remember { mutableStateOf(false) }
+    var importListName by remember { mutableStateOf("Imported Database") }
+    var showNewDbDialog by remember { mutableStateOf(false) }
+    var newDbName by remember { mutableStateOf("") }
 
     val filePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
     ) { uri ->
         if (uri != null) {
-            importListName = "Imported Verses"
+            importListName = "Imported Database"
             pendingImportUri = uri
         }
     }
@@ -127,17 +129,35 @@ fun ListsScreen(
         item {
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "Verse Lists",
+                text = "Scripture Database",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
-                text = "Built-in 2026 RLCF plans and your custom CSV/TSV lists.",
+                text = "Use 2026 plans or create your own Custom Database—paste verses, import CSV/TSV, or Share straight from any Bible app.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(8.dp))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                item {
+                    Button(onClick = {
+                        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                        val clip = cm?.primaryClip?.getItemAt(0)?.coerceToText(context)?.toString()
+                        onOpenQuickSave(clip?.takeIf { it.isNotBlank() }, true)
+                    }) {
+                        Icon(Icons.Rounded.ContentPaste, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Paste Verse")
+                    }
+                }
+                item {
+                    OutlinedButton(onClick = { onOpenQuickSave(null, false) }) {
+                        Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Add Manual")
+                    }
+                }
                 item {
                     OutlinedButton(onClick = {
                         filePicker.launch(arrayOf("text/*", "text/csv", "text/tab-separated-values", "*/*"))
@@ -148,20 +168,13 @@ fun ListsScreen(
                     }
                 }
                 item {
-                    OutlinedButton(onClick = { showAddVerseDialog = true }) {
-                        Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("Add Verse")
-                    }
-                }
-                item {
                     OutlinedButton(onClick = {
-                        newListName = ""
-                        showNewListDialog = true
+                        newDbName = ""
+                        showNewDbDialog = true
                     }) {
                         Icon(Icons.Rounded.CreateNewFolder, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("New List")
+                        Text("New Database")
                     }
                 }
                 item {
@@ -181,7 +194,7 @@ fun ListsScreen(
             }
         }
 
-        // All Lists (Built-in RLCF + Custom)
+        // All Databases (Custom + Built-in RLCF)
         items(uiState.allLists, key = { it.id }) { list ->
             val isSelected = uiState.prefs.selectedListId == list.id
             Card(
@@ -217,14 +230,14 @@ fun ListsScreen(
                             fontWeight = FontWeight.SemiBold,
                         )
                         Text(
-                            text = "${list.verses.size} verses · ${if (list.isCustom) "Custom list" else "Weekly 2026 plan"}",
+                            text = "${list.verses.size} verses · ${if (list.isCustom) "Custom database" else "Weekly 2026 plan"}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     if (list.isCustom) {
-                        IconButton(onClick = { onDeleteCustomList(list.id) }) {
-                            Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete custom list")
+                        IconButton(onClick = { onDeleteCustomDatabase(list.id) }) {
+                            Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete custom database")
                         }
                     }
                 }
@@ -235,7 +248,7 @@ fun ListsScreen(
         item {
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "Verses in ${activeList?.label ?: "List"} (${filteredVerses.size})",
+                text = "Verses in ${activeList?.label ?: "Database"} (${filteredVerses.size})",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
             )
@@ -327,11 +340,11 @@ fun ListsScreen(
         item { Spacer(Modifier.height(12.dp)) }
     }
 
-    // Dialog: Name imported CSV/TSV list
+    // Dialog: Name imported CSV/TSV database
     pendingImportUri?.let { uri ->
         AlertDialog(
             onDismissRequest = { pendingImportUri = null },
-            title = { Text("Import CSV / TSV List") },
+            title = { Text("Import CSV / TSV Database") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
@@ -341,7 +354,7 @@ fun ListsScreen(
                     OutlinedTextField(
                         value = importListName,
                         onValueChange = { importListName = it },
-                        label = { Text("List Name") },
+                        label = { Text("Database Name") },
                         singleLine = true,
                     )
                 }
@@ -358,80 +371,29 @@ fun ListsScreen(
         )
     }
 
-    // Dialog: New empty custom list
-    if (showNewListDialog) {
+    // Dialog: New empty custom database
+    if (showNewDbDialog) {
         AlertDialog(
-            onDismissRequest = { showNewListDialog = false },
-            title = { Text("Create Custom List") },
+            onDismissRequest = { showNewDbDialog = false },
+            title = { Text("Create Custom Database") },
             text = {
                 OutlinedTextField(
-                    value = newListName,
-                    onValueChange = { newListName = it },
-                    label = { Text("List Name (e.g. Peace & Comfort)") },
+                    value = newDbName,
+                    onValueChange = { newDbName = it },
+                    label = { Text("Database Name (e.g. Daily Peace)") },
                     singleLine = true,
                 )
             },
             confirmButton = {
                 TextButton(onClick = {
-                    if (newListName.isNotBlank()) {
-                        onCreateCustomList(newListName)
+                    if (newDbName.isNotBlank()) {
+                        onCreateCustomDatabase(newDbName)
                     }
-                    showNewListDialog = false
+                    showNewDbDialog = false
                 }) { Text("Create") }
             },
             dismissButton = {
-                TextButton(onClick = { showNewListDialog = false }) { Text("Cancel") }
-            },
-        )
-    }
-
-    // Dialog: Add custom verse
-    if (showAddVerseDialog) {
-        var textInput by remember { mutableStateOf("") }
-        var refInput by remember { mutableStateOf("") }
-        var tagsInput by remember { mutableStateOf("") }
-        var transInput by remember { mutableStateOf("NASB") }
-
-        AlertDialog(
-            onDismissRequest = { showAddVerseDialog = false },
-            title = { Text("Add Custom Verse") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = textInput,
-                        onValueChange = { textInput = it },
-                        label = { Text("Verse Text") },
-                        minLines = 3,
-                    )
-                    OutlinedTextField(
-                        value = refInput,
-                        onValueChange = { refInput = it },
-                        label = { Text("Reference (e.g. Psalm 23:1)") },
-                        singleLine = true,
-                    )
-                    OutlinedTextField(
-                        value = tagsInput,
-                        onValueChange = { tagsInput = it },
-                        label = { Text("Tags (e.g. peace, trust)") },
-                        singleLine = true,
-                    )
-                    OutlinedTextField(
-                        value = transInput,
-                        onValueChange = { transInput = it },
-                        label = { Text("Translation (optional)") },
-                        singleLine = true,
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    val targetId = activeList?.id ?: uiState.prefs.selectedListId
-                    onAddCustomVerse(targetId, textInput, refInput, tagsInput, transInput)
-                    showAddVerseDialog = false
-                }) { Text("Add & Preview") }
-            },
-            dismissButton = {
-                TextButton(onClick = { showAddVerseDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { showNewDbDialog = false }) { Text("Cancel") }
             },
         )
     }

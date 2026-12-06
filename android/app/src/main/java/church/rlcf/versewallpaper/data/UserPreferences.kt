@@ -22,6 +22,7 @@ data class UserPrefsState(
     val target: WallpaperTarget = WallpaperTarget.BOTH,
     val autoSwitchEnabled: Boolean = true,
     val style: StudioStyle = StudioStyle(),
+    val hasCompletedOnboarding: Boolean = false,
     val lastAppliedVerseId: String? = null,
     val lastAppliedEpochMs: Long = 0L,
 )
@@ -55,6 +56,7 @@ class UserPreferences(private val context: Context) {
 
         val LAST_APPLIED_VERSE_ID = stringPreferencesKey("last_applied_verse_id")
         val LAST_APPLIED_EPOCH_MS = longPreferencesKey("last_applied_epoch_ms")
+        val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
     }
 
     val stateFlow: Flow<UserPrefsState> = context.dataStore.data.map { prefs ->
@@ -85,6 +87,7 @@ class UserPreferences(private val context: Context) {
                 widgetCardColorArgb = prefs[Keys.WIDGET_CARD_COLOR] ?: 0xFF0B1122.toInt(),
                 widgetCardOpacity = (prefs[Keys.WIDGET_CARD_OPACITY] ?: 0.86f).coerceIn(0.0f, 1.0f),
             ),
+            hasCompletedOnboarding = prefs[Keys.ONBOARDING_COMPLETED] ?: false,
             lastAppliedVerseId = prefs[Keys.LAST_APPLIED_VERSE_ID],
             lastAppliedEpochMs = prefs[Keys.LAST_APPLIED_EPOCH_MS] ?: 0L,
         )
@@ -123,6 +126,10 @@ class UserPreferences(private val context: Context) {
 
     suspend fun setAutoSwitchEnabled(enabled: Boolean) {
         context.dataStore.edit { it[Keys.AUTO_SWITCH] = enabled }
+    }
+
+    suspend fun setOnboardingCompleted(completed: Boolean) {
+        context.dataStore.edit { it[Keys.ONBOARDING_COMPLETED] = completed }
     }
 
     suspend fun updateStyle(transform: (StudioStyle) -> StudioStyle) {
