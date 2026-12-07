@@ -149,8 +149,10 @@ class SelahWidgetProvider : AppWidgetProvider() {
                 }
 
                 val bitmap = VerseWidgetRenderer.renderWidgetBitmap(
+                    context = context,
                     verse = verse,
                     style = effectiveStyle,
+                    cadence = state.scheduleConfig.cadence,
                     widthPx = wPx,
                     heightPx = hPx,
                 )

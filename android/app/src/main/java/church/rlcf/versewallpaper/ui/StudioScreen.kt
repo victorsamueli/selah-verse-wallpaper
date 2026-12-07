@@ -1,6 +1,7 @@
 package church.rlcf.versewallpaper.ui
 
 import android.graphics.Bitmap
+import android.graphics.Typeface
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -22,7 +23,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -33,20 +33,22 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.FormatAlignLeft
 import androidx.compose.material.icons.automirrored.rounded.FormatAlignRight
+import androidx.compose.material.icons.automirrored.rounded.Label
 import androidx.compose.material.icons.rounded.AddPhotoAlternate
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.CloudDownload
+import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.FormatAlignCenter
 import androidx.compose.material.icons.rounded.FormatAlignJustify
-import androidx.compose.material.icons.rounded.Opacity
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.RestartAlt
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -70,27 +72,33 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import church.rlcf.versewallpaper.data.BackdropItem
+import church.rlcf.versewallpaper.data.BadgeFrameStyle
+import church.rlcf.versewallpaper.data.BadgeTimeMode
+import church.rlcf.versewallpaper.data.FontCatalog
+import church.rlcf.versewallpaper.data.FontSpec
 import church.rlcf.versewallpaper.data.OutputMode
+import church.rlcf.versewallpaper.data.ScheduleCadence
 import church.rlcf.versewallpaper.data.StudioStyle
 import church.rlcf.versewallpaper.data.VerseAlignment
-import church.rlcf.versewallpaper.data.VerseFont
+import church.rlcf.versewallpaper.data.VerseItem
 import church.rlcf.versewallpaper.data.VerticalZone
+import church.rlcf.versewallpaper.wallpaper.VerseTextLayoutHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.Locale
 import kotlin.math.roundToInt
 
 private enum class StudioDockTab {
-    FONTS,
-    TYPOGRAPHY,
-    BACKDROP,
-    COLOR,
-    ADJUST,
+    FONT_AND_COLOR,
+    LAYOUT_AND_POSITION,
+    TOP_BAR,
+    SCENE_AND_ADJUST,
 }
 
 private val TEXT_COLOR_PRESETS = listOf(
@@ -123,11 +131,13 @@ fun StudioScreen(
     onLoadThumbnail: (BackdropItem) -> Bitmap?,
     onImportCustomPhoto: (Uri) -> Unit,
     onDeleteCustomBackdrop: (String) -> Unit,
+    onDownloadFont: (FontSpec) -> Unit,
+    onDeleteFont: (String) -> Unit,
     onResetPin: () -> Unit,
     onApplyOutput: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var activeTab by remember { mutableStateOf(StudioDockTab.BACKDROP) }
+    var activeTab by remember { mutableStateOf(StudioDockTab.FONT_AND_COLOR) }
     var showClockGuide by remember { mutableStateOf(false) }
 
     val photoPicker = rememberLauncherForActivityResult(
@@ -269,7 +279,6 @@ fun StudioScreen(
                     }
                 }
             } else {
-                // Widget preview over subtle ambient wallpaper backdrop so card opacity is visible
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -298,25 +307,36 @@ fun StudioScreen(
             }
         }
 
-        // Studio Control Tray (mirrors the 5-icon inspiration layout)
+        // Studio 4-Tab Control Tray
         Surface(
             color = MaterialTheme.colorScheme.surface,
             shape = RoundedCornerShape(18.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .height(198.dp),
+                .height(228.dp),
         ) {
             Box(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
                 when (activeTab) {
-                    StudioDockTab.FONTS -> FontsTray(
-                        selected = style.font,
-                        onSelect = { f -> onStyleChange { it.copy(font = f) } },
+                    StudioDockTab.FONT_AND_COLOR -> FontAndColorTray(
+                        style = style,
+                        isWidgetPreview = uiState.previewMode == StudioPreviewMode.WIDGET,
+                        downloadedFontIds = uiState.downloadedFontIds,
+                        downloadingFontIds = uiState.downloadingFontIds,
+                        onStyleChange = onStyleChange,
+                        onDownloadFont = onDownloadFont,
+                        onDeleteFont = onDeleteFont,
                     )
-                    StudioDockTab.TYPOGRAPHY -> TypographyTray(
+                    StudioDockTab.LAYOUT_AND_POSITION -> LayoutAndPositionTray(
                         style = style,
                         onStyleChange = onStyleChange,
                     )
-                    StudioDockTab.BACKDROP -> BackdropAndPositionTray(
+                    StudioDockTab.TOP_BAR -> TopBarBadgeTray(
+                        style = style,
+                        activeVerse = uiState.activeVerse,
+                        cadence = uiState.prefs.scheduleConfig.cadence,
+                        onStyleChange = onStyleChange,
+                    )
+                    StudioDockTab.SCENE_AND_ADJUST -> SceneAndAdjustTray(
                         backdrops = uiState.backdrops,
                         selectedBackdropId = uiState.prefs.selectedBackdropId,
                         style = style,
@@ -330,20 +350,11 @@ fun StudioScreen(
                         onDeleteCustom = onDeleteCustomBackdrop,
                         onStyleChange = onStyleChange,
                     )
-                    StudioDockTab.COLOR -> ColorAndOpacityTray(
-                        style = style,
-                        isWidgetPreview = uiState.previewMode == StudioPreviewMode.WIDGET,
-                        onStyleChange = onStyleChange,
-                    )
-                    StudioDockTab.ADJUST -> AdjustTray(
-                        style = style,
-                        onStyleChange = onStyleChange,
-                    )
                 }
             }
         }
 
-        // 5-Icon Studio Dock Bar (Tt, AA, Backdrop/Pos, Color/Opacity, Adjust)
+        // 4-Icon Revamped Studio Dock Bar
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -352,34 +363,32 @@ fun StudioScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             DockIconButton(
-                selected = activeTab == StudioDockTab.FONTS,
-                onClick = { activeTab = StudioDockTab.FONTS },
+                selected = activeTab == StudioDockTab.FONT_AND_COLOR,
+                label = "Font",
+                onClick = { activeTab = StudioDockTab.FONT_AND_COLOR },
             ) {
-                Text("Tt", fontSize = 18.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.SemiBold)
+                Text("Tt", fontSize = 17.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.SemiBold)
             }
             DockIconButton(
-                selected = activeTab == StudioDockTab.TYPOGRAPHY,
-                onClick = { activeTab = StudioDockTab.TYPOGRAPHY },
+                selected = activeTab == StudioDockTab.LAYOUT_AND_POSITION,
+                label = "Layout",
+                onClick = { activeTab = StudioDockTab.LAYOUT_AND_POSITION },
             ) {
-                Text("AA", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text("AA", fontSize = 15.sp, fontWeight = FontWeight.Bold)
             }
             DockIconButton(
-                selected = activeTab == StudioDockTab.BACKDROP,
-                onClick = { activeTab = StudioDockTab.BACKDROP },
+                selected = activeTab == StudioDockTab.TOP_BAR,
+                label = "Top Bar",
+                onClick = { activeTab = StudioDockTab.TOP_BAR },
             ) {
-                Icon(Icons.Rounded.PhotoLibrary, contentDescription = "Backdrops & Position")
+                Icon(Icons.AutoMirrored.Rounded.Label, contentDescription = "Top Bar Badge Framing", modifier = Modifier.size(20.dp))
             }
             DockIconButton(
-                selected = activeTab == StudioDockTab.COLOR,
-                onClick = { activeTab = StudioDockTab.COLOR },
+                selected = activeTab == StudioDockTab.SCENE_AND_ADJUST,
+                label = "Scene",
+                onClick = { activeTab = StudioDockTab.SCENE_AND_ADJUST },
             ) {
-                Icon(Icons.Rounded.Opacity, contentDescription = "Text Color & Opacity")
-            }
-            DockIconButton(
-                selected = activeTab == StudioDockTab.ADJUST,
-                onClick = { activeTab = StudioDockTab.ADJUST },
-            ) {
-                Icon(Icons.Rounded.Tune, contentDescription = "Brightness, Blur & Dark Hue")
+                Icon(Icons.Rounded.PhotoLibrary, contentDescription = "Backdrops & Adjust", modifier = Modifier.size(20.dp))
             }
         }
     }
@@ -388,79 +397,192 @@ fun StudioScreen(
 @Composable
 private fun DockIconButton(
     selected: Boolean,
+    label: String,
     onClick: () -> Unit,
-    content: @Composable () -> Unit,
+    iconContent: @Composable () -> Unit,
 ) {
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(16.dp),
-        color = if (selected) MaterialTheme.colorScheme.surfaceVariant else Color.Transparent,
-        contentColor = if (selected) MaterialTheme.colorScheme.onSurface
+        shape = RoundedCornerShape(14.dp),
+        color = if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f) else Color.Transparent,
+        contentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer
         else MaterialTheme.colorScheme.onSurfaceVariant,
     ) {
-        Box(
+        Column(
             modifier = Modifier
-                .width(56.dp)
-                .height(38.dp),
-            contentAlignment = Alignment.Center,
+                .width(74.dp)
+                .padding(vertical = 5.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(1.dp),
         ) {
-            content()
+            Box(modifier = Modifier.height(22.dp), contentAlignment = Alignment.Center) {
+                iconContent()
+            }
+            Text(label, fontSize = 10.sp, maxLines = 1)
         }
     }
 }
 
 @Composable
-private fun FontsTray(
-    selected: VerseFont,
-    onSelect: (VerseFont) -> Unit,
+private fun FontAndColorTray(
+    style: StudioStyle,
+    isWidgetPreview: Boolean,
+    downloadedFontIds: Set<String>,
+    downloadingFontIds: Set<String>,
+    onStyleChange: ((StudioStyle) -> StudioStyle) -> Unit,
+    onDownloadFont: (FontSpec) -> Unit,
+    onDeleteFont: (String) -> Unit,
 ) {
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        items(VerseFont.entries) { font ->
-            val family = when (font) {
-                VerseFont.SANS -> FontFamily.SansSerif
-                VerseFont.SERIF -> FontFamily.Serif
-                VerseFont.DISPLAY -> FontFamily.SansSerif
-                VerseFont.MONO -> FontFamily.Monospace
-                VerseFont.LIGHT -> FontFamily.SansSerif
+    val context = LocalContext.current
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text("Color", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(42.dp))
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.weight(1f),
+            ) {
+                items(TEXT_COLOR_PRESETS) { argb ->
+                    val selected = style.textColorArgb == argb
+                    Box(
+                        modifier = Modifier
+                            .size(28.dp)
+                            .clip(CircleShape)
+                            .background(Color(argb))
+                            .border(
+                                width = if (selected) 2.5.dp else 1.dp,
+                                color = if (selected) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.5f),
+                                shape = CircleShape,
+                            )
+                            .clickable { onStyleChange { it.copy(textColorArgb = argb) } },
+                    )
+                }
             }
-            val weight = when (font) {
-                VerseFont.DISPLAY -> FontWeight.Bold
-                VerseFont.LIGHT -> FontWeight.Light
+        }
+
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Opacity", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(58.dp))
+            Slider(
+                value = style.textOpacity,
+                onValueChange = { v -> onStyleChange { it.copy(textOpacity = v) } },
+                valueRange = 0.35f..1.0f,
+                modifier = Modifier.weight(1f),
+            )
+            Text("${(style.textOpacity * 100).roundToInt()}%", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(36.dp))
+        }
+
+        if (isWidgetPreview) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Card", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(58.dp))
+                Slider(
+                    value = style.widgetCardOpacity,
+                    onValueChange = { v -> onStyleChange { it.copy(widgetCardOpacity = v) } },
+                    valueRange = 0.0f..1.0f,
+                    modifier = Modifier.weight(1f),
+                )
+                Text("${(style.widgetCardOpacity * 100).roundToInt()}%", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(36.dp))
+            }
+        }
+
+        HorizontalDivider()
+
+        Text("Fonts (built-in & downloadable)", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        FontCatalog.allFonts.forEach { spec ->
+            val isDownloaded = spec.isBuiltIn || spec.id in downloadedFontIds
+            val isDownloading = spec.id in downloadingFontIds
+            val isSelected = style.fontId == spec.id
+            val displayFamily = remember(spec.id, isDownloaded) {
+                if (!spec.isBuiltIn && isDownloaded) {
+                    runCatching {
+                        val tf = Typeface.createFromFile(FontCatalog.fontFile(context, spec.id))
+                        FontFamily(tf)
+                    }.getOrElse { FontFamily.Serif }
+                } else {
+                    when (spec.id) {
+                        "serif", "spectral", "shrikhand", "playfair", "lora", "cinzel", "cormorant" -> FontFamily.Serif
+                        "mono" -> FontFamily.Monospace
+                        "allura", "dancing_script", "casual" -> FontFamily.Cursive
+                        else -> FontFamily.SansSerif
+                    }
+                }
+            }
+            val displayWeight = when (spec.id) {
+                "display" -> FontWeight.Bold
+                "light" -> FontWeight.Light
                 else -> FontWeight.Normal
             }
+
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(10.dp))
-                    .clickable { onSelect(font) }
+                    .background(
+                        if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+                        else Color.Transparent
+                    )
+                    .clickable {
+                        if (isDownloaded) {
+                            onStyleChange { it.copy(fontId = spec.id) }
+                        } else if (!isDownloading) {
+                            onDownloadFont(spec)
+                        }
+                    }
                     .padding(horizontal = 8.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(modifier = Modifier.width(28.dp), contentAlignment = Alignment.CenterStart) {
-                    if (selected == font) {
+                Box(modifier = Modifier.width(24.dp), contentAlignment = Alignment.CenterStart) {
+                    if (isSelected) {
                         Icon(
                             Icons.Rounded.Check,
                             contentDescription = "Selected",
                             tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(18.dp),
+                            modifier = Modifier.size(16.dp),
                         )
                     }
                 }
                 Text(
-                    text = font.label,
-                    fontFamily = family,
-                    fontWeight = weight,
-                    fontSize = 16.sp,
-                    color = if (selected == font) MaterialTheme.colorScheme.onSurface
-                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                    text = spec.label,
+                    fontFamily = displayFamily,
+                    fontWeight = displayWeight,
+                    fontSize = 15.sp,
+                    color = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
                 )
+                when {
+                    isDownloading -> CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                    !isDownloaded -> {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Text(spec.sizeLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                            Icon(Icons.Rounded.CloudDownload, contentDescription = "Download ${spec.label}", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                        }
+                    }
+                    !spec.isBuiltIn -> {
+                        IconButton(
+                            onClick = { onDeleteFont(spec.id) },
+                            modifier = Modifier.size(26.dp),
+                        ) {
+                            Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete ${spec.label}", modifier = Modifier.size(16.dp))
+                        }
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun TypographyTray(
+private fun LayoutAndPositionTray(
     style: StudioStyle,
     onStyleChange: ((StudioStyle) -> StudioStyle) -> Unit,
 ) {
@@ -470,7 +592,7 @@ private fun TypographyTray(
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        // Alignment row (Left, Center, Right, Justify)
+        // Alignment row
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceEvenly,
@@ -486,23 +608,19 @@ private fun TypographyTray(
                 Surface(
                     onClick = { onStyleChange { it.copy(alignment = align) } },
                     shape = RoundedCornerShape(10.dp),
-                    color = if (isSelected) MaterialTheme.colorScheme.primaryContainer
-                    else Color.Transparent,
+                    color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
                 ) {
-                    Box(
-                        modifier = Modifier.size(44.dp, 36.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(icon, contentDescription = align.label, modifier = Modifier.size(20.dp))
+                    Box(modifier = Modifier.size(44.dp, 34.dp), contentAlignment = Alignment.Center) {
+                        Icon(icon, contentDescription = align.label, modifier = Modifier.size(19.dp))
                     }
                 }
             }
         }
 
-        // Line Height & Letter Spacing -/+ steppers (inspired by screenshot #4)
+        // Line Height & Letter Spacing steppers
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             StepperControl(
                 label = "Line Height (${String.format(Locale.US, "%.2f", style.lineHeightMultiplier)})",
@@ -511,7 +629,7 @@ private fun TypographyTray(
                 modifier = Modifier.weight(1f),
             )
             StepperControl(
-                label = "Letter Spacing (${(style.letterSpacingEm * 100).roundToInt()})",
+                label = "Spacing (${(style.letterSpacingEm * 100).roundToInt()})",
                 onMinus = { onStyleChange { it.copy(letterSpacingEm = (it.letterSpacingEm - 0.015f).coerceIn(-0.02f, 0.18f)) } },
                 onPlus = { onStyleChange { it.copy(letterSpacingEm = (it.letterSpacingEm + 0.015f).coerceIn(-0.02f, 0.18f)) } },
                 modifier = Modifier.weight(1f),
@@ -520,18 +638,132 @@ private fun TypographyTray(
 
         // Font Size slider
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Size", style = MaterialTheme.typography.labelMedium, modifier = Modifier.width(42.dp))
+            Text("Size", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(60.dp))
             Slider(
                 value = style.fontScale,
                 onValueChange = { v -> onStyleChange { it.copy(fontScale = v) } },
                 valueRange = 0.75f..1.40f,
                 modifier = Modifier.weight(1f),
             )
-            Text(
-                "${(style.fontScale * 100).roundToInt()}%",
-                style = MaterialTheme.typography.labelSmall,
-                modifier = Modifier.width(40.dp),
+            Text("${(style.fontScale * 100).roundToInt()}%", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(38.dp))
+        }
+
+        // Top / Mid / Center / Lower zone presets
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            items(VerticalZone.entries) { zone ->
+                FilterChip(
+                    selected = style.verticalZone == zone,
+                    onClick = { onStyleChange { it.copy(verticalZone = zone, verticalOffsetFraction = 0.0f) } },
+                    label = { Text(zone.label, fontSize = 11.sp) },
+                )
+            }
+        }
+
+        // Fine vertical offset & side margin sliders
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Fine Y", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(60.dp))
+            Slider(
+                value = style.verticalOffsetFraction,
+                onValueChange = { v -> onStyleChange { it.copy(verticalOffsetFraction = v) } },
+                valueRange = -0.18f..0.18f,
+                modifier = Modifier.weight(1f),
             )
+            val pct = (style.verticalOffsetFraction * 100).roundToInt()
+            Text("${if (pct > 0) "+" else ""}$pct%", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(38.dp))
+        }
+
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Margin", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(60.dp))
+            Slider(
+                value = style.horizontalPaddingFraction,
+                onValueChange = { v -> onStyleChange { it.copy(horizontalPaddingFraction = v) } },
+                valueRange = 0.05f..0.22f,
+                modifier = Modifier.weight(1f),
+            )
+            Text("${(style.horizontalPaddingFraction * 100).roundToInt()}%", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(38.dp))
+        }
+    }
+}
+
+@Composable
+private fun TopBarBadgeTray(
+    style: StudioStyle,
+    activeVerse: VerseItem?,
+    cadence: ScheduleCadence,
+    onStyleChange: ((StudioStyle) -> StudioStyle) -> Unit,
+) {
+    val previewLabel = remember(activeVerse, style, cadence) {
+        activeVerse?.let { VerseTextLayoutHelper.buildTopBadgeText(it, style, cadence) }.orEmpty()
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text("Show Top Bar", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                Text(
+                    text = if (previewLabel.isNotBlank()) "Printing: $previewLabel" else "Hidden above verse",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(
+                checked = style.showWeekBadge,
+                onCheckedChange = { checked -> onStyleChange { it.copy(showWeekBadge = checked) } },
+            )
+        }
+
+        Text("Counter / Time Unit", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            items(BadgeTimeMode.entries) { mode ->
+                val chipLabel = if (mode == BadgeTimeMode.AUTO) {
+                    "Auto (${if (cadence == ScheduleCadence.DAILY) "Day" else "Week"})"
+                } else {
+                    mode.label
+                }
+                FilterChip(
+                    selected = style.badgeTimeMode == mode,
+                    enabled = style.showWeekBadge,
+                    onClick = { onStyleChange { it.copy(badgeTimeMode = mode) } },
+                    label = { Text(chipLabel, fontSize = 11.sp) },
+                )
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = "Include Tag (Promise / Command / #Tag)",
+                style = MaterialTheme.typography.labelMedium,
+                modifier = Modifier.weight(1f),
+            )
+            Switch(
+                checked = style.showBadgeTags,
+                enabled = style.showWeekBadge,
+                onCheckedChange = { checked -> onStyleChange { it.copy(showBadgeTags = checked) } },
+            )
+        }
+
+        Text("Frame Style", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            items(BadgeFrameStyle.entries) { frame ->
+                FilterChip(
+                    selected = style.badgeFrameStyle == frame,
+                    enabled = style.showWeekBadge,
+                    onClick = { onStyleChange { it.copy(badgeFrameStyle = frame) } },
+                    label = { Text(frame.label, fontSize = 11.sp) },
+                )
+            }
         }
     }
 }
@@ -546,7 +778,7 @@ private fun StepperControl(
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         Surface(
             color = MaterialTheme.colorScheme.surfaceVariant,
@@ -556,7 +788,7 @@ private fun StepperControl(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(38.dp),
+                    .height(34.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
@@ -569,12 +801,7 @@ private fun StepperControl(
                 ) {
                     Text("−", fontSize = 18.sp, fontWeight = FontWeight.Medium)
                 }
-                Box(
-                    modifier = Modifier
-                        .width(1.dp)
-                        .height(18.dp)
-                        .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)),
-                )
+                Text("|", color = MaterialTheme.colorScheme.outline)
                 Box(
                     modifier = Modifier
                         .weight(1f)
@@ -591,7 +818,7 @@ private fun StepperControl(
 }
 
 @Composable
-private fun BackdropAndPositionTray(
+private fun SceneAndAdjustTray(
     backdrops: List<BackdropItem>,
     selectedBackdropId: String,
     style: StudioStyle,
@@ -605,7 +832,7 @@ private fun BackdropAndPositionTray(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -616,15 +843,15 @@ private fun BackdropAndPositionTray(
                 onClick = onPickPhoto,
                 shape = RoundedCornerShape(10.dp),
                 color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
-                modifier = Modifier.size(54.dp, 82.dp),
+                modifier = Modifier.size(50.dp, 74.dp),
             ) {
                 Column(
                     modifier = Modifier.fillMaxSize(),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    Icon(Icons.Rounded.AddPhotoAlternate, contentDescription = "Add Photo", modifier = Modifier.size(20.dp))
-                    Text("Photo", style = MaterialTheme.typography.labelSmall)
+                    Icon(Icons.Rounded.AddPhotoAlternate, contentDescription = "Add Photo", modifier = Modifier.size(18.dp))
+                    Text("Photo", fontSize = 10.sp)
                 }
             }
 
@@ -651,7 +878,7 @@ private fun BackdropAndPositionTray(
                         val isSelected = item.id == selectedBackdropId
                         Box(
                             modifier = Modifier
-                                .size(54.dp, 82.dp)
+                                .size(50.dp, 74.dp)
                                 .clip(RoundedCornerShape(10.dp))
                                 .border(
                                     width = if (isSelected) 2.5.dp else 1.dp,
@@ -689,105 +916,8 @@ private fun BackdropAndPositionTray(
             }
         }
 
-        // Vertical Zone & Week Badge Toggle
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                modifier = Modifier.weight(1f),
-            ) {
-                items(VerticalZone.entries) { zone ->
-                    FilterChip(
-                        selected = style.verticalZone == zone,
-                        onClick = { onStyleChange { it.copy(verticalZone = zone) } },
-                        label = { Text(zone.label, fontSize = 11.sp) },
-                    )
-                }
-            }
-            Spacer(Modifier.width(6.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Week #", style = MaterialTheme.typography.labelSmall)
-                Spacer(Modifier.width(4.dp))
-                Switch(
-                    checked = style.showWeekBadge,
-                    onCheckedChange = { checked -> onStyleChange { it.copy(showWeekBadge = checked) } },
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ColorAndOpacityTray(
-    style: StudioStyle,
-    isWidgetPreview: Boolean,
-    onStyleChange: ((StudioStyle) -> StudioStyle) -> Unit,
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Text("Text Color", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            items(TEXT_COLOR_PRESETS) { argb ->
-                val selected = style.textColorArgb == argb
-                Box(
-                    modifier = Modifier
-                        .size(34.dp)
-                        .clip(CircleShape)
-                        .background(Color(argb))
-                        .border(
-                            width = if (selected) 2.5.dp else 1.dp,
-                            color = if (selected) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.5f),
-                            shape = CircleShape,
-                        )
-                        .clickable { onStyleChange { it.copy(textColorArgb = argb) } },
-                )
-            }
-        }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Text Opacity", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(96.dp))
-            Slider(
-                value = style.textOpacity,
-                onValueChange = { v -> onStyleChange { it.copy(textOpacity = v) } },
-                valueRange = 0.35f..1.0f,
-                modifier = Modifier.weight(1f),
-            )
-            Text("${(style.textOpacity * 100).roundToInt()}%", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(38.dp))
-        }
-        if (isWidgetPreview) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Card Opacity", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(96.dp))
-                Slider(
-                    value = style.widgetCardOpacity,
-                    onValueChange = { v -> onStyleChange { it.copy(widgetCardOpacity = v) } },
-                    valueRange = 0.0f..1.0f,
-                    modifier = Modifier.weight(1f),
-                )
-                Text("${(style.widgetCardOpacity * 100).roundToInt()}%", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(38.dp))
-            }
-        }
-    }
-}
-
-@Composable
-private fun AdjustTray(
-    style: StudioStyle,
-    onStyleChange: ((StudioStyle) -> StudioStyle) -> Unit,
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Brightness", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(72.dp))
+            Text("Brightness", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(68.dp))
             Slider(
                 value = style.brightness,
                 onValueChange = { v -> onStyleChange { it.copy(brightness = v) } },
@@ -796,8 +926,9 @@ private fun AdjustTray(
             )
             Text("${(style.brightness * 100).roundToInt()}", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(34.dp))
         }
+
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Blur", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(72.dp))
+            Text("Blur", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(68.dp))
             Slider(
                 value = style.blurRadius,
                 onValueChange = { v -> onStyleChange { it.copy(blurRadius = v) } },
@@ -806,8 +937,9 @@ private fun AdjustTray(
             )
             Text("${style.blurRadius.roundToInt()}", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(34.dp))
         }
+
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Dark Hue", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(72.dp))
+            Text("Dark Hue", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(68.dp))
             LazyRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.weight(1f),
@@ -816,7 +948,7 @@ private fun AdjustTray(
                     val selected = style.hueColorArgb == argb
                     Box(
                         modifier = Modifier
-                            .size(26.dp)
+                            .size(24.dp)
                             .clip(CircleShape)
                             .background(Color(argb))
                             .border(
@@ -829,8 +961,9 @@ private fun AdjustTray(
                 }
             }
         }
+
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Hue Scrim", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(72.dp))
+            Text("Hue Scrim", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(68.dp))
             Slider(
                 value = style.scrimOpacity,
                 onValueChange = { v -> onStyleChange { it.copy(scrimOpacity = v) } },

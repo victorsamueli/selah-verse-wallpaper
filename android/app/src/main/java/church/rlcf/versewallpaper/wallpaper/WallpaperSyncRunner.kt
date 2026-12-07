@@ -23,6 +23,7 @@ object WallpaperSyncRunner {
                 backdropId = state.selectedBackdropId,
                 verse = verse,
                 style = state.style,
+                cadence = state.scheduleConfig.cadence,
             )
             try {
                 WallpaperApplier(context).applyBitmap(bitmap, state.target)

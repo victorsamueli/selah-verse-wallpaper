@@ -11,10 +11,17 @@ import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
+import android.hardware.display.DisplayManager
+import android.os.Build
+import android.util.DisplayMetrics
+import android.view.Display
+import android.view.WindowManager
+import church.rlcf.versewallpaper.data.ScheduleCadence
 import church.rlcf.versewallpaper.data.StudioStyle
 import church.rlcf.versewallpaper.data.VerseItem
 import church.rlcf.versewallpaper.data.WallpaperCatalog
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 class VerseWallpaperRenderer(
@@ -26,11 +33,13 @@ class VerseWallpaperRenderer(
         backdropId: String?,
         verse: VerseItem,
         style: StudioStyle,
-        targetWidth: Int = defaultRenderWidth(),
-        targetHeight: Int = defaultRenderHeight(),
+        cadence: ScheduleCadence = ScheduleCadence.WEEKLY,
+        targetWidth: Int? = null,
+        targetHeight: Int? = null,
     ): Bitmap {
-        val width = targetWidth.coerceIn(720, 1440)
-        val height = targetHeight.coerceIn(1280, 3200)
+        val (defaultW, defaultH) = defaultScreenSize()
+        val width = (targetWidth ?: defaultW).coerceIn(720, 1600)
+        val height = (targetHeight ?: defaultH).coerceIn(1280, 3600)
 
         val output = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(output)
@@ -70,28 +79,59 @@ class VerseWallpaperRenderer(
             drawFallbackCosmosGradient(canvas, width, height)
         }
 
-        drawHueAndScrim(canvas, width, height, style.hueColorArgb, style.scrimOpacity, style.verticalZone.topFraction, style.verticalZone.bottomFraction)
+        val baseTop = style.verticalZone.topFraction + style.verticalOffsetFraction
+        val baseBottom = style.verticalZone.bottomFraction + style.verticalOffsetFraction
+        val zoneHeight = (baseBottom - baseTop).coerceAtLeast(0.24f)
+        val topFrac = baseTop.coerceIn(0.08f, 0.90f - zoneHeight)
+        val bottomFrac = (topFrac + zoneHeight).coerceIn(topFrac + 0.16f, 0.92f)
 
-        val horizontalMargin = width * 0.10f
+        drawHueAndScrim(canvas, width, height, style.hueColorArgb, style.scrimOpacity, topFrac, bottomFrac)
+
+        val horizontalMargin = width * style.horizontalPaddingFraction.coerceIn(0.05f, 0.22f)
         val safeBounds = RectF(
             horizontalMargin,
-            height * style.verticalZone.topFraction,
+            height * topFrac,
             width - horizontalMargin,
-            height * style.verticalZone.bottomFraction,
+            height * bottomFrac,
         )
         VerseTextLayoutHelper.drawVerseBlock(
+            context = context,
             canvas = canvas,
             bounds = safeBounds,
             verse = verse,
             style = style,
             baseBodySizePx = width * 0.060f,
             minBodySizePx = width * 0.032f,
+            cadence = cadence,
         )
         return output
     }
 
-    private fun defaultRenderWidth(): Int = max(1080, context.resources.displayMetrics.widthPixels)
-    private fun defaultRenderHeight(): Int = max(1920, context.resources.displayMetrics.heightPixels)
+    private fun defaultScreenSize(): Pair<Int, Int> {
+        var w = context.resources.displayMetrics.widthPixels
+        var h = context.resources.displayMetrics.heightPixels
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val wm = context.getSystemService(WindowManager::class.java)
+            val bounds = wm?.maximumWindowMetrics?.bounds
+            if (bounds != null && bounds.width() > 0 && bounds.height() > 0) {
+                w = bounds.width()
+                h = bounds.height()
+            }
+        } else {
+            val dm = context.getSystemService(Context.DISPLAY_SERVICE) as? DisplayManager
+            val display = dm?.getDisplay(Display.DEFAULT_DISPLAY)
+            if (display != null) {
+                val metrics = DisplayMetrics()
+                @Suppress("DEPRECATION")
+                display.getRealMetrics(metrics)
+                if (metrics.widthPixels > 0 && metrics.heightPixels > 0) {
+                    w = metrics.widthPixels
+                    h = metrics.heightPixels
+                }
+            }
+        }
+        return min(w, h).coerceAtLeast(1080) to max(w, h).coerceAtLeast(1920)
+    }
 
     private fun cropToSize(src: Bitmap, dstW: Int, dstH: Int): Bitmap {
         val cropped = Bitmap.createBitmap(dstW, dstH, Bitmap.Config.ARGB_8888)

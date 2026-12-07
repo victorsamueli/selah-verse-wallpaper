@@ -1,6 +1,7 @@
 package church.rlcf.versewallpaper.data
 
 import android.content.Context
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
@@ -26,6 +27,7 @@ data class UserPrefsState(
     val scheduleConfig: ScheduleConfig = ScheduleConfig(),
     val addedCuratedIds: Set<String> = setOf(PlanId.ADULT.slug),
     val wasWidgetPlaced: Boolean = false,
+    val appTheme: AppThemePalette = AppThemePalette.COSMOS_GOLD,
     val style: StudioStyle = StudioStyle(),
     val hasCompletedOnboarding: Boolean = false,
     val lastAppliedVerseId: String? = null,
@@ -48,9 +50,11 @@ class UserPreferences(private val context: Context) {
         val SCHEDULE_MINUTE = intPreferencesKey("schedule_minute")
         val ADDED_CURATED_IDS = stringSetPreferencesKey("added_curated_ids")
         val WAS_WIDGET_PLACED = booleanPreferencesKey("was_widget_placed")
+        val APP_THEME = stringPreferencesKey("app_theme")
 
         val ALIGNMENT = stringPreferencesKey("style_alignment")
         val FONT = stringPreferencesKey("style_font")
+        val FONT_ID = stringPreferencesKey("style_font_id")
         val TEXT_COLOR = intPreferencesKey("style_text_color")
         val TEXT_OPACITY = floatPreferencesKey("style_text_opacity")
         val FONT_SCALE = floatPreferencesKey("font_scale")
@@ -61,7 +65,12 @@ class UserPreferences(private val context: Context) {
         val HUE_COLOR = intPreferencesKey("style_hue_color")
         val SCRIM_OPACITY = floatPreferencesKey("scrim_opacity")
         val VERTICAL_ZONE = stringPreferencesKey("style_vertical_zone")
+        val VERTICAL_OFFSET = floatPreferencesKey("style_vertical_offset")
+        val HORIZONTAL_PADDING = floatPreferencesKey("style_horizontal_padding")
         val SHOW_WEEK_BADGE = booleanPreferencesKey("style_show_week_badge")
+        val BADGE_TIME_MODE = stringPreferencesKey("style_badge_time_mode")
+        val SHOW_BADGE_TAGS = booleanPreferencesKey("style_show_badge_tags")
+        val BADGE_FRAME_STYLE = stringPreferencesKey("style_badge_frame_style")
         val WIDGET_CARD_COLOR = intPreferencesKey("style_widget_card_color")
         val WIDGET_CARD_OPACITY = floatPreferencesKey("style_widget_card_opacity")
 
@@ -94,23 +103,8 @@ class UserPreferences(private val context: Context) {
             ),
             addedCuratedIds = addedCuratedIds,
             wasWidgetPlaced = prefs[Keys.WAS_WIDGET_PLACED] ?: false,
-            style = StudioStyle(
-                alignment = VerseAlignment.fromName(prefs[Keys.ALIGNMENT]),
-                font = VerseFont.fromName(prefs[Keys.FONT]),
-                textColorArgb = prefs[Keys.TEXT_COLOR] ?: 0xFFFFFFFF.toInt(),
-                textOpacity = (prefs[Keys.TEXT_OPACITY] ?: 1.0f).coerceIn(0.35f, 1.0f),
-                fontScale = (prefs[Keys.FONT_SCALE] ?: 1.0f).coerceIn(0.75f, 1.40f),
-                lineHeightMultiplier = (prefs[Keys.LINE_HEIGHT] ?: 1.24f).coerceIn(0.95f, 1.65f),
-                letterSpacingEm = (prefs[Keys.LETTER_SPACING] ?: 0.0f).coerceIn(-0.02f, 0.18f),
-                blurRadius = (prefs[Keys.BLUR_RADIUS] ?: 0f).coerceIn(0f, 25f),
-                brightness = (prefs[Keys.BRIGHTNESS] ?: 0f).coerceIn(-0.6f, 0.3f),
-                hueColorArgb = prefs[Keys.HUE_COLOR] ?: 0xFF050914.toInt(),
-                scrimOpacity = (prefs[Keys.SCRIM_OPACITY] ?: 0.42f).coerceIn(0.0f, 0.85f),
-                verticalZone = VerticalZone.fromName(prefs[Keys.VERTICAL_ZONE]),
-                showWeekBadge = prefs[Keys.SHOW_WEEK_BADGE] ?: true,
-                widgetCardColorArgb = prefs[Keys.WIDGET_CARD_COLOR] ?: 0xFF0B1122.toInt(),
-                widgetCardOpacity = (prefs[Keys.WIDGET_CARD_OPACITY] ?: 0.86f).coerceIn(0.0f, 1.0f),
-            ),
+            appTheme = AppThemePalette.fromName(prefs[Keys.APP_THEME]),
+            style = readStudioStyle(prefs),
             hasCompletedOnboarding = prefs[Keys.ONBOARDING_COMPLETED] ?: false,
             lastAppliedVerseId = prefs[Keys.LAST_APPLIED_VERSE_ID],
             lastAppliedEpochMs = prefs[Keys.LAST_APPLIED_EPOCH_MS] ?: 0L,
@@ -183,28 +177,45 @@ class UserPreferences(private val context: Context) {
         context.dataStore.edit { it[Keys.ONBOARDING_COMPLETED] = completed }
     }
 
+    suspend fun setAppTheme(theme: AppThemePalette) {
+        context.dataStore.edit { it[Keys.APP_THEME] = theme.name }
+    }
+
+    private fun readStudioStyle(prefs: Preferences): StudioStyle {
+        val legacyFont = VerseFont.fromName(prefs[Keys.FONT])
+        val fontId = prefs[Keys.FONT_ID]?.takeIf { it.isNotBlank() } ?: legacyFont.name.lowercase()
+        return StudioStyle(
+            alignment = VerseAlignment.fromName(prefs[Keys.ALIGNMENT]),
+            font = legacyFont,
+            fontId = fontId,
+            textColorArgb = prefs[Keys.TEXT_COLOR] ?: 0xFFFFFFFF.toInt(),
+            textOpacity = (prefs[Keys.TEXT_OPACITY] ?: 1.0f).coerceIn(0.35f, 1.0f),
+            fontScale = (prefs[Keys.FONT_SCALE] ?: 1.0f).coerceIn(0.75f, 1.40f),
+            lineHeightMultiplier = (prefs[Keys.LINE_HEIGHT] ?: 1.24f).coerceIn(0.95f, 1.65f),
+            letterSpacingEm = (prefs[Keys.LETTER_SPACING] ?: 0.0f).coerceIn(-0.02f, 0.18f),
+            blurRadius = (prefs[Keys.BLUR_RADIUS] ?: 0f).coerceIn(0f, 25f),
+            brightness = (prefs[Keys.BRIGHTNESS] ?: 0f).coerceIn(-0.6f, 0.3f),
+            hueColorArgb = prefs[Keys.HUE_COLOR] ?: 0xFF050914.toInt(),
+            scrimOpacity = (prefs[Keys.SCRIM_OPACITY] ?: 0.42f).coerceIn(0.0f, 0.85f),
+            verticalZone = VerticalZone.fromName(prefs[Keys.VERTICAL_ZONE]),
+            verticalOffsetFraction = (prefs[Keys.VERTICAL_OFFSET] ?: 0.0f).coerceIn(-0.18f, 0.18f),
+            horizontalPaddingFraction = (prefs[Keys.HORIZONTAL_PADDING] ?: 0.10f).coerceIn(0.05f, 0.22f),
+            showWeekBadge = prefs[Keys.SHOW_WEEK_BADGE] ?: true,
+            badgeTimeMode = BadgeTimeMode.fromName(prefs[Keys.BADGE_TIME_MODE]),
+            showBadgeTags = prefs[Keys.SHOW_BADGE_TAGS] ?: true,
+            badgeFrameStyle = BadgeFrameStyle.fromName(prefs[Keys.BADGE_FRAME_STYLE]),
+            widgetCardColorArgb = prefs[Keys.WIDGET_CARD_COLOR] ?: 0xFF0B1122.toInt(),
+            widgetCardOpacity = (prefs[Keys.WIDGET_CARD_OPACITY] ?: 0.86f).coerceIn(0.0f, 1.0f),
+        )
+    }
+
     suspend fun updateStyle(transform: (StudioStyle) -> StudioStyle) {
         context.dataStore.edit { prefs ->
-            val current = StudioStyle(
-                alignment = VerseAlignment.fromName(prefs[Keys.ALIGNMENT]),
-                font = VerseFont.fromName(prefs[Keys.FONT]),
-                textColorArgb = prefs[Keys.TEXT_COLOR] ?: 0xFFFFFFFF.toInt(),
-                textOpacity = prefs[Keys.TEXT_OPACITY] ?: 1.0f,
-                fontScale = prefs[Keys.FONT_SCALE] ?: 1.0f,
-                lineHeightMultiplier = prefs[Keys.LINE_HEIGHT] ?: 1.24f,
-                letterSpacingEm = prefs[Keys.LETTER_SPACING] ?: 0.0f,
-                blurRadius = prefs[Keys.BLUR_RADIUS] ?: 0f,
-                brightness = prefs[Keys.BRIGHTNESS] ?: 0f,
-                hueColorArgb = prefs[Keys.HUE_COLOR] ?: 0xFF050914.toInt(),
-                scrimOpacity = prefs[Keys.SCRIM_OPACITY] ?: 0.42f,
-                verticalZone = VerticalZone.fromName(prefs[Keys.VERTICAL_ZONE]),
-                showWeekBadge = prefs[Keys.SHOW_WEEK_BADGE] ?: true,
-                widgetCardColorArgb = prefs[Keys.WIDGET_CARD_COLOR] ?: 0xFF0B1122.toInt(),
-                widgetCardOpacity = prefs[Keys.WIDGET_CARD_OPACITY] ?: 0.86f,
-            )
+            val current = readStudioStyle(prefs)
             val next = transform(current)
             prefs[Keys.ALIGNMENT] = next.alignment.name
             prefs[Keys.FONT] = next.font.name
+            prefs[Keys.FONT_ID] = next.fontId
             prefs[Keys.TEXT_COLOR] = next.textColorArgb
             prefs[Keys.TEXT_OPACITY] = next.textOpacity.coerceIn(0.35f, 1.0f)
             prefs[Keys.FONT_SCALE] = next.fontScale.coerceIn(0.75f, 1.40f)
@@ -215,7 +226,12 @@ class UserPreferences(private val context: Context) {
             prefs[Keys.HUE_COLOR] = next.hueColorArgb
             prefs[Keys.SCRIM_OPACITY] = next.scrimOpacity.coerceIn(0.0f, 0.85f)
             prefs[Keys.VERTICAL_ZONE] = next.verticalZone.name
+            prefs[Keys.VERTICAL_OFFSET] = next.verticalOffsetFraction.coerceIn(-0.18f, 0.18f)
+            prefs[Keys.HORIZONTAL_PADDING] = next.horizontalPaddingFraction.coerceIn(0.05f, 0.22f)
             prefs[Keys.SHOW_WEEK_BADGE] = next.showWeekBadge
+            prefs[Keys.BADGE_TIME_MODE] = next.badgeTimeMode.name
+            prefs[Keys.SHOW_BADGE_TAGS] = next.showBadgeTags
+            prefs[Keys.BADGE_FRAME_STYLE] = next.badgeFrameStyle.name
             prefs[Keys.WIDGET_CARD_COLOR] = next.widgetCardColorArgb
             prefs[Keys.WIDGET_CARD_OPACITY] = next.widgetCardOpacity.coerceIn(0.0f, 1.0f)
         }

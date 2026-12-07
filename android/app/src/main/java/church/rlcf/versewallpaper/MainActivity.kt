@@ -39,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import church.rlcf.versewallpaper.ui.DatabaseScreen
 import church.rlcf.versewallpaper.ui.GuidedTourDialog
 import church.rlcf.versewallpaper.ui.HomeScreen
+import church.rlcf.versewallpaper.ui.MainUiState
 import church.rlcf.versewallpaper.ui.MainViewModel
 import church.rlcf.versewallpaper.ui.QuickSaveVerseDialog
 import church.rlcf.versewallpaper.ui.ScheduleScreen
@@ -59,8 +60,9 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
         )
         setContent {
-            CosmosVerseTheme {
-                SelahApp(viewModel)
+            val uiState by viewModel.uiState.collectAsState()
+            CosmosVerseTheme(palette = uiState.prefs.appTheme) {
+                SelahApp(viewModel, uiState)
             }
         }
     }
@@ -87,8 +89,10 @@ class MainActivity : ComponentActivity() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SelahApp(viewModel: MainViewModel) {
-    val uiState by viewModel.uiState.collectAsState()
+private fun SelahApp(
+    viewModel: MainViewModel,
+    uiState: MainUiState,
+) {
     val snackbarHostState = remember { SnackbarHostState() }
     var selectedTab by remember { mutableIntStateOf(0) }
     var showSettingsSheet by remember { mutableStateOf(false) }
@@ -175,6 +179,8 @@ private fun SelahApp(viewModel: MainViewModel) {
                 onLoadThumbnail = viewModel::loadBackdropThumbnail,
                 onImportCustomPhoto = viewModel::importCustomWallpaper,
                 onDeleteCustomBackdrop = viewModel::deleteCustomWallpaper,
+                onDownloadFont = viewModel::downloadFont,
+                onDeleteFont = viewModel::deleteFont,
                 onResetPin = viewModel::clearPinnedVerse,
                 onApplyOutput = viewModel::applyCurrentOutput,
                 modifier = Modifier.padding(innerPadding),
@@ -216,6 +222,7 @@ private fun SelahApp(viewModel: MainViewModel) {
         SettingsBottomSheet(
             uiState = uiState,
             onDismiss = { showSettingsSheet = false },
+            onSelectTheme = viewModel::selectAppTheme,
             onPinWidget = viewModel::pinWidgetToHomeScreen,
             onMessage = viewModel::emitMessage,
         )

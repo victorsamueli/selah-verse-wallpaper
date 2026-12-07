@@ -1,10 +1,12 @@
 package church.rlcf.versewallpaper.widget
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
+import church.rlcf.versewallpaper.data.ScheduleCadence
 import church.rlcf.versewallpaper.data.StudioStyle
 import church.rlcf.versewallpaper.data.VerseItem
 import church.rlcf.versewallpaper.wallpaper.VerseTextLayoutHelper
@@ -12,13 +14,15 @@ import kotlin.math.roundToInt
 
 /**
  * Renders the Home Screen Widget card without any wallpaper photo behind it,
- * keeping 1:1 WYSIWYG typography, alignment, text color, and Week # badge parity.
+ * keeping 1:1 WYSIWYG typography, alignment, text color, and Top Bar badge parity.
  */
 object VerseWidgetRenderer {
 
     fun renderWidgetBitmap(
+        context: Context? = null,
         verse: VerseItem,
         style: StudioStyle,
+        cadence: ScheduleCadence = ScheduleCadence.WEEKLY,
         widthPx: Int = 960,
         heightPx: Int = 480,
     ): Bitmap {
@@ -54,12 +58,14 @@ object VerseWidgetRenderer {
 
         val baseSize = (h * 0.095f).coerceIn(22f, 44f)
         VerseTextLayoutHelper.drawVerseBlock(
+            context = context,
             canvas = canvas,
             bounds = contentBounds,
             verse = verse,
             style = style,
             baseBodySizePx = baseSize,
             minBodySizePx = (baseSize * 0.55f).roundToInt().toFloat(),
+            cadence = cadence,
         )
         return output
     }

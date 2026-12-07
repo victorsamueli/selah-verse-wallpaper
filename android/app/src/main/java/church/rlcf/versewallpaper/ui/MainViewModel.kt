@@ -5,13 +5,17 @@ import android.graphics.Bitmap
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import church.rlcf.versewallpaper.data.AppThemePalette
 import church.rlcf.versewallpaper.data.BackdropItem
 import church.rlcf.versewallpaper.data.DelimitedVerseParser
 import church.rlcf.versewallpaper.data.DownloadState
+import church.rlcf.versewallpaper.data.FontCatalog
+import church.rlcf.versewallpaper.data.FontSpec
 import church.rlcf.versewallpaper.data.OutputMode
 import church.rlcf.versewallpaper.data.PlanData
 import church.rlcf.versewallpaper.data.PlanId
 import church.rlcf.versewallpaper.data.PlanPackageManager
+import church.rlcf.versewallpaper.data.ScheduleCadence
 import church.rlcf.versewallpaper.data.ScheduleConfig
 import church.rlcf.versewallpaper.data.StudioStyle
 import church.rlcf.versewallpaper.data.UserPreferences
@@ -72,6 +76,8 @@ data class MainUiState(
     val isApplying: Boolean = false,
     val packStatuses: List<PackStatusUi> = emptyList(),
     val downloadStates: Map<PlanId, DownloadState> = emptyMap(),
+    val downloadedFontIds: Set<String> = emptySet(),
+    val downloadingFontIds: Set<String> = emptySet(),
     val nextTriggerFormatted: String = "",
     val canScheduleExactAlarms: Boolean = true,
     val hasPlacedWidgets: Boolean = false,
@@ -93,6 +99,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _previewMode = MutableStateFlow(StudioPreviewMode.WALLPAPER)
     private val _downloadStates = MutableStateFlow<Map<PlanId, DownloadState>>(emptyMap())
+    private val _downloadingFontIds = MutableStateFlow<Set<String>>(emptySet())
     private val _refreshTick = MutableStateFlow(0)
     private val _tourOverride = MutableStateFlow<Boolean?>(null)
     private val _pendingQuickSave = MutableStateFlow<PendingQuickSave?>(null)
@@ -113,6 +120,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 _refreshTick,
                 _tourOverride,
                 _pendingQuickSave,
+                _downloadingFontIds,
             ) { values ->
                 val prefState = values[0] as UserPrefsState
                 val previewMode = values[1] as StudioPreviewMode
@@ -120,6 +128,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 val downloads = values[2] as Map<PlanId, DownloadState>
                 val tourOverride = values[4] as Boolean?
                 val quickSave = values[5] as PendingQuickSave?
+                @Suppress("UNCHECKED_CAST")
+                val downloadingFonts = values[6] as Set<String>
 
                 val curatedPlans = withContext(Dispatchers.IO) { repo.loadBuiltInPlans() }
                 val visibleLists = withContext(Dispatchers.IO) {
@@ -135,6 +145,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     cadence = prefState.scheduleConfig.cadence,
                 )
                 val backdrops = withContext(Dispatchers.IO) { catalog.allBackdrops() }
+                val downloadedFonts = withContext(Dispatchers.IO) {
+                    FontCatalog.downloadedFontIds(application)
+                }
                 val packStatuses = curatedPlans.map { plan ->
                     val id = PlanId.fromSlug(plan.id)
                     val downloaded = packageManager.isPlanDownloaded(plan)
@@ -162,6 +175,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     isApplying = _uiState.value.isApplying,
                     packStatuses = packStatuses,
                     downloadStates = downloads,
+                    downloadedFontIds = downloadedFonts,
+                    downloadingFontIds = downloadingFonts,
                     nextTriggerFormatted = nextTrigger,
                     canScheduleExactAlarms = SundayMidnightScheduler.canScheduleExactAlarms(application),
                     hasPlacedWidgets = SelahWidgetProvider.hasPlacedWidgets(application),
@@ -174,13 +189,23 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     SundayMidnightScheduler.scheduleNext(application, next.prefs.scheduleConfig)
                 }
                 next.activeVerse?.let { verse ->
-                    renderPreviews(next.prefs.selectedBackdropId, verse, next.prefs.style)
+                    renderPreviews(
+                        backdropId = next.prefs.selectedBackdropId,
+                        verse = verse,
+                        style = next.prefs.style,
+                        cadence = next.prefs.scheduleConfig.cadence,
+                    )
                 }
             }
         }
     }
 
-    private fun renderPreviews(backdropId: String, verse: VerseItem, style: StudioStyle) {
+    private fun renderPreviews(
+        backdropId: String,
+        verse: VerseItem,
+        style: StudioStyle,
+        cadence: ScheduleCadence,
+    ) {
         previewRenderJob?.cancel()
         previewRenderJob = viewModelScope.launch {
             val (wallBmp, widgetBmp) = withContext(Dispatchers.Default) {
@@ -188,12 +213,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     backdropId = backdropId,
                     verse = verse,
                     style = style,
+                    cadence = cadence,
                     targetWidth = 720,
                     targetHeight = 1280,
                 )
                 val wid = VerseWidgetRenderer.renderWidgetBitmap(
+                    context = getApplication(),
                     verse = verse,
                     style = style,
+                    cadence = cadence,
                     widthPx = 880,
                     heightPx = 480,
                 )
@@ -539,7 +567,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 if (mode == OutputMode.NONE) {
                     prefs.setOutputMode(OutputMode.WALLPAPER_ONLY)
                 }
-                applyWallpaperBitmap(verse, state.prefs.selectedBackdropId, state.prefs.style, state.prefs.target)
+                applyWallpaperBitmap(
+                    verse = verse,
+                    backdropId = state.prefs.selectedBackdropId,
+                    style = state.prefs.style,
+                    target = state.prefs.target,
+                    cadence = state.prefs.scheduleConfig.cadence,
+                )
             }
             if (applyWidget) {
                 SelahWidgetProvider.updateAllWidgets(getApplication())
@@ -563,18 +597,51 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         backdropId: String,
         style: StudioStyle,
         target: WallpaperTarget,
+        cadence: ScheduleCadence = _uiState.value.prefs.scheduleConfig.cadence,
     ) {
         val fullBitmap = withContext(Dispatchers.Default) {
             wallpaperRenderer.renderForDevice(
                 backdropId = backdropId,
                 verse = verse,
                 style = style,
+                cadence = cadence,
             )
         }
         try {
             applier.applyBitmap(fullBitmap, target)
         } finally {
             fullBitmap.recycle()
+        }
+    }
+
+    fun selectAppTheme(palette: AppThemePalette) {
+        viewModelScope.launch { prefs.setAppTheme(palette) }
+    }
+
+    fun downloadFont(spec: FontSpec) {
+        if (spec.isBuiltIn || spec.id in _downloadingFontIds.value) return
+        viewModelScope.launch {
+            _downloadingFontIds.update { it + spec.id }
+            val result = FontCatalog.downloadFont(getApplication(), spec)
+            _downloadingFontIds.update { it - spec.id }
+            if (result.isSuccess) {
+                prefs.updateStyle { it.copy(fontId = spec.id) }
+                _refreshTick.update { it + 1 }
+                _messages.tryEmit("Downloaded ${spec.label}")
+            } else {
+                _messages.tryEmit("Font download failed: ${result.exceptionOrNull()?.message ?: "Check internet"}")
+            }
+        }
+    }
+
+    fun deleteFont(fontId: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            FontCatalog.deleteFont(getApplication(), fontId)
+            if (_uiState.value.prefs.style.fontId == fontId) {
+                prefs.updateStyle { it.copy(fontId = "sans") }
+            }
+            _refreshTick.update { it + 1 }
+            _messages.tryEmit("Removed downloaded font")
         }
     }
 

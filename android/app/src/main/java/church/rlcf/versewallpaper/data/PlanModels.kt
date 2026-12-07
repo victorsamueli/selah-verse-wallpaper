@@ -94,8 +94,48 @@ enum class VerseFont(val label: String, val typefaceName: String, val styleFlags
     }
 }
 
+enum class AppThemePalette(val label: String, val swatchArgb: Int) {
+    COSMOS_GOLD("Cosmos Gold", 0xFFF0C674.toInt()),
+    OCEAN_TEAL("Ocean Teal", 0xFF6ED6DF.toInt()),
+    FOREST_EMERALD("Forest Emerald", 0xFF7AD9A3.toInt()),
+    CRIMSON_ROSE("Crimson Rose", 0xFFF4A2B8.toInt()),
+    ROYAL_VIOLET("Royal Violet", 0xFFC6A8FF.toInt()),
+    AMOLED_BLACK("AMOLED Black", 0xFF1C2029.toInt());
+
+    companion object {
+        fun fromName(name: String?): AppThemePalette =
+            entries.firstOrNull { it.name == name } ?: COSMOS_GOLD
+    }
+}
+
+enum class BadgeTimeMode(val label: String) {
+    AUTO("Auto"),
+    WEEK("Week #"),
+    DAY("Day #"),
+    YEAR("Year"),
+    DATE("Date"),
+    NONE("None");
+
+    companion object {
+        fun fromName(name: String?): BadgeTimeMode =
+            entries.firstOrNull { it.name == name } ?: AUTO
+    }
+}
+
+enum class BadgeFrameStyle(val label: String) {
+    FILLED_PILL("Filled Pill"),
+    OUTLINED_PILL("Outlined Pill"),
+    TOP_RULE("Accent Bar"),
+    PLAIN("Minimal Text");
+
+    companion object {
+        fun fromName(name: String?): BadgeFrameStyle =
+            entries.firstOrNull { it.name == name } ?: FILLED_PILL
+    }
+}
+
 enum class VerticalZone(val label: String, val topFraction: Float, val bottomFraction: Float) {
-    TOP_SAFE("Top", 0.20f, 0.52f),
+    TOP_SAFE("Top", 0.18f, 0.50f),
     MID_SAFE("Mid", 0.27f, 0.60f),
     CENTER("Center", 0.34f, 0.70f),
     LOWER("Lower", 0.45f, 0.78f);
@@ -109,6 +149,7 @@ enum class VerticalZone(val label: String, val topFraction: Float, val bottomFra
 data class StudioStyle(
     val alignment: VerseAlignment = VerseAlignment.CENTER,
     val font: VerseFont = VerseFont.SANS,
+    val fontId: String = "sans",
     val textColorArgb: Int = 0xFFFFFFFF.toInt(),
     val textOpacity: Float = 1.0f,
     val fontScale: Float = 1.0f,
@@ -119,7 +160,12 @@ data class StudioStyle(
     val hueColorArgb: Int = 0xFF050914.toInt(),
     val scrimOpacity: Float = 0.42f,
     val verticalZone: VerticalZone = VerticalZone.MID_SAFE,
+    val verticalOffsetFraction: Float = 0.0f,
+    val horizontalPaddingFraction: Float = 0.10f,
     val showWeekBadge: Boolean = true,
+    val badgeTimeMode: BadgeTimeMode = BadgeTimeMode.AUTO,
+    val showBadgeTags: Boolean = true,
+    val badgeFrameStyle: BadgeFrameStyle = BadgeFrameStyle.FILLED_PILL,
     val widgetCardColorArgb: Int = 0xFF0B1122.toInt(),
     val widgetCardOpacity: Float = 0.86f,
 )
