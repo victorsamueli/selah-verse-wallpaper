@@ -35,6 +35,40 @@ class SelahWidgetProvider : AppWidgetProvider() {
         }
     }
 
+    override fun onEnabled(context: Context) {
+        super.onEnabled(context)
+        val pendingResult = goAsync()
+        val appContext = context.applicationContext
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                UserPreferences(appContext).setWasWidgetPlaced(true)
+            } finally {
+                pendingResult.finish()
+            }
+        }
+    }
+
+    override fun onDisabled(context: Context) {
+        super.onDisabled(context)
+        val pendingResult = goAsync()
+        val appContext = context.applicationContext
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                val prefs = UserPreferences(appContext)
+                val current = prefs.current()
+                prefs.setOutputMode(
+                    OutputMode.fromFlags(
+                        wallpaperEnabled = current.outputMode.isWallpaperEnabled,
+                        widgetEnabled = false,
+                    ),
+                )
+                prefs.setWasWidgetPlaced(false)
+            } finally {
+                pendingResult.finish()
+            }
+        }
+    }
+
     override fun onAppWidgetOptionsChanged(
         context: Context,
         appWidgetManager: AppWidgetManager,
@@ -80,8 +114,15 @@ class SelahWidgetProvider : AppWidgetProvider() {
         ) {
             val prefs = UserPreferences(context)
             val state = prefs.current()
+            if (appWidgetIds.isNotEmpty() && !state.wasWidgetPlaced) {
+                prefs.setWasWidgetPlaced(true)
+            }
             val repo = VerseRepository(context)
-            val verse = repo.getActiveVerse(state.selectedListId, state.pinnedVerseId)
+            val verse = repo.getActiveVerse(
+                listId = state.selectedListId,
+                pinnedVerseId = state.pinnedVerseId,
+                cadence = state.scheduleConfig.cadence,
+            )
 
             val launchIntent = Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP

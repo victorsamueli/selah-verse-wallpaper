@@ -14,6 +14,7 @@ import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -40,6 +41,7 @@ import church.rlcf.versewallpaper.ui.GuidedTourDialog
 import church.rlcf.versewallpaper.ui.HomeScreen
 import church.rlcf.versewallpaper.ui.MainViewModel
 import church.rlcf.versewallpaper.ui.QuickSaveVerseDialog
+import church.rlcf.versewallpaper.ui.ScheduleScreen
 import church.rlcf.versewallpaper.ui.SettingsBottomSheet
 import church.rlcf.versewallpaper.ui.StudioPreviewMode
 import church.rlcf.versewallpaper.ui.StudioScreen
@@ -140,6 +142,12 @@ private fun SelahApp(viewModel: MainViewModel) {
                     icon = { Icon(Icons.AutoMirrored.Rounded.MenuBook, contentDescription = null) },
                     label = { Text("Database") },
                 )
+                NavigationBarItem(
+                    selected = selectedTab == 3,
+                    onClick = { selectedTab = 3 },
+                    icon = { Icon(Icons.Rounded.Schedule, contentDescription = null) },
+                    label = { Text("Schedule") },
+                )
             }
         },
     ) { innerPadding ->
@@ -148,6 +156,7 @@ private fun SelahApp(viewModel: MainViewModel) {
                 uiState = uiState,
                 onToggleWallpaper = viewModel::toggleWallpaperOutput,
                 onToggleWidget = viewModel::toggleWidgetOutput,
+                onTargetSelected = viewModel::selectTarget,
                 onOpenStudioWallpaper = {
                     viewModel.setPreviewMode(StudioPreviewMode.WALLPAPER)
                     selectedTab = 1
@@ -170,9 +179,11 @@ private fun SelahApp(viewModel: MainViewModel) {
                 onApplyOutput = viewModel::applyCurrentOutput,
                 modifier = Modifier.padding(innerPadding),
             )
-            else -> DatabaseScreen(
+            2 -> DatabaseScreen(
                 uiState = uiState,
                 onSelectList = viewModel::selectList,
+                onAddCuratedList = viewModel::addCuratedList,
+                onRemoveCuratedList = viewModel::removeCuratedList,
                 onSelectVerse = { verse ->
                     viewModel.selectAndPinVerse(verse)
                     selectedTab = 0
@@ -183,6 +194,15 @@ private fun SelahApp(viewModel: MainViewModel) {
                 onDeleteCustomVerse = viewModel::deleteCustomVerse,
                 onOpenQuickSave = viewModel::openQuickSave,
                 sampleCsvProvider = viewModel::sampleCsvContent,
+                modifier = Modifier.padding(innerPadding),
+            )
+            else -> ScheduleScreen(
+                uiState = uiState,
+                onToggleAutoSwitch = viewModel::toggleAutoSwitch,
+                onUpdateScheduleConfig = viewModel::updateScheduleConfig,
+                onApplyNow = viewModel::applyCurrentOutput,
+                onDownloadPack = viewModel::downloadPack,
+                onDeletePack = viewModel::deletePack,
                 modifier = Modifier.padding(innerPadding),
             )
         }
@@ -196,11 +216,8 @@ private fun SelahApp(viewModel: MainViewModel) {
         SettingsBottomSheet(
             uiState = uiState,
             onDismiss = { showSettingsSheet = false },
-            onTargetSelected = viewModel::selectTarget,
-            onToggleAutoSwitch = viewModel::toggleAutoSwitch,
             onPinWidget = viewModel::pinWidgetToHomeScreen,
-            onDownloadPack = viewModel::downloadPack,
-            onDeletePack = viewModel::deletePack,
+            onMessage = viewModel::emitMessage,
         )
     }
 

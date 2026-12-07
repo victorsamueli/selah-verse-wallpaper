@@ -37,6 +37,11 @@ class VerseRepository(private val context: Context) {
         }.getOrDefault(emptyList())
     }
 
+    fun loadVisibleLists(addedCuratedIds: Set<String>): List<PlanData> {
+        val curated = loadBuiltInPlans().filter { it.id in addedCuratedIds }
+        return curated + loadCustomLists()
+    }
+
     fun loadAllLists(): List<PlanData> = loadBuiltInPlans() + loadCustomLists()
 
     fun getList(listId: String): PlanData {
@@ -48,6 +53,7 @@ class VerseRepository(private val context: Context) {
         listId: String,
         pinnedVerseId: String? = null,
         today: LocalDate = LocalDate.now(),
+        cadence: ScheduleCadence = ScheduleCadence.WEEKLY,
     ): VerseItem {
         val list = getList(listId)
         if (!pinnedVerseId.isNullOrBlank()) {
@@ -61,7 +67,7 @@ class VerseRepository(private val context: Context) {
                 reference = "Selah",
             )
         } else {
-            resolveVerseForDate(list.verses, today, isCustom = list.isCustom)
+            resolveVerseForDate(list.verses, today, isCustom = list.isCustom, cadence = cadence)
         }
     }
 
@@ -86,14 +92,16 @@ class VerseRepository(private val context: Context) {
     }
 
     fun deleteCustomList(listId: String) {
+        if (isBuiltInId(listId)) return
         val filtered = loadCustomLists().filterNot { it.id == listId }
         saveCustomLists(filtered)
     }
 
     fun addOrUpdateCustomVerse(listId: String, verse: VerseItem) {
+        if (isBuiltInId(listId)) return
         val lists = loadCustomLists().toMutableList()
         val idx = lists.indexOfFirst { it.id == listId }
-        if (idx < 0) return
+        if (idx < 0 || !lists[idx].isCustom) return
         val current = lists[idx]
         val updatedVerses = current.verses.toMutableList()
         val existingIdx = updatedVerses.indexOfFirst { it.id == verse.id }
@@ -107,14 +115,18 @@ class VerseRepository(private val context: Context) {
     }
 
     fun deleteCustomVerse(listId: String, verseId: String) {
+        if (isBuiltInId(listId)) return
         val lists = loadCustomLists().toMutableList()
         val idx = lists.indexOfFirst { it.id == listId }
-        if (idx < 0) return
+        if (idx < 0 || !lists[idx].isCustom) return
         val current = lists[idx]
         val remaining = current.verses.filterNot { it.id == verseId }
         lists[idx] = current.copy(verses = renumberWeeks(remaining))
         saveCustomLists(lists)
     }
+
+    private fun isBuiltInId(listId: String): Boolean =
+        loadBuiltInPlans().any { it.id == listId }
 
     private fun saveCustomLists(lists: List<PlanData>) {
         customFile.writeText(json.encodeToString(CustomListsStorage(lists)))
@@ -124,12 +136,46 @@ class VerseRepository(private val context: Context) {
         verses.mapIndexed { idx, v -> v.copy(weekNumber = idx + 1) }
 
     companion object {
+        fun toCsvPreview(plan: PlanData): String {
+            fun csvCell(value: String): String {
+                val escaped = value.replace("\"", "\"\"")
+                return if (escaped.contains(',') || escaped.contains('"') || escaped.contains('\n')) {
+                    "\"$escaped\""
+                } else {
+                    escaped
+                }
+            }
+            val header = "week,date,type,reference,translation,text,tags"
+            val rows = plan.verses.joinToString("\n") { v ->
+                listOf(
+                    v.weekNumber.toString(),
+                    csvCell(v.date),
+                    csvCell(v.verseType),
+                    csvCell(v.reference),
+                    csvCell(v.translation),
+                    csvCell(v.text),
+                    csvCell(v.tags.joinToString(";")),
+                ).joinToString(",")
+            }
+            return "$header\n$rows"
+        }
+
         fun resolveVerseForDate(
             verses: List<VerseItem>,
             today: LocalDate,
             isCustom: Boolean = false,
+            cadence: ScheduleCadence = ScheduleCadence.WEEKLY,
         ): VerseItem {
             require(verses.isNotEmpty()) { "Verse list cannot be empty" }
+            if (cadence == ScheduleCadence.DAILY) {
+                val ordered = if (!isCustom && verses.all { it.date.isNotBlank() }) {
+                    verses.sortedBy { LocalDate.parse(it.date) }
+                } else {
+                    verses
+                }
+                val dayIndex = (today.dayOfYear - 1).coerceAtLeast(0) % ordered.size
+                return ordered[dayIndex]
+            }
             if (!isCustom && verses.all { it.date.isNotBlank() }) {
                 val sorted = verses.sortedBy { LocalDate.parse(it.date) }
                 if (today.year == 2026) {

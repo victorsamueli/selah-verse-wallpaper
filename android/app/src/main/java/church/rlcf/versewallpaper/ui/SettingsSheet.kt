@@ -1,13 +1,15 @@
 package church.rlcf.versewallpaper.ui
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
-import android.os.PowerManager
-import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,61 +21,60 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Alarm
-import androidx.compose.material.icons.rounded.BatterySaver
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.CloudDownload
-import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Feedback
 import androidx.compose.material.icons.rounded.Widgets
-import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Switch
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import church.rlcf.versewallpaper.data.DownloadState
-import church.rlcf.versewallpaper.data.PlanData
-import church.rlcf.versewallpaper.data.PlanId
-import church.rlcf.versewallpaper.data.WallpaperTarget
+import church.rlcf.versewallpaper.BuildConfig
 
-@OptIn(ExperimentalMaterial3Api::class)
+private const val SELAH_GITHUB_URL = "https://github.com/victorsamueli/selah-verse-wallpaper"
+private val SUGGESTION_CATEGORIES = listOf(
+    "Feature Idea",
+    "UI / Studio",
+    "Schedule / Widget",
+    "Bug Report",
+)
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun SettingsBottomSheet(
     uiState: MainUiState,
     onDismiss: () -> Unit,
-    onTargetSelected: (WallpaperTarget) -> Unit,
-    onToggleAutoSwitch: (Boolean) -> Unit,
     onPinWidget: () -> Unit,
-    onDownloadPack: (PlanData) -> Unit,
-    onDeletePack: (PlanId) -> Unit,
+    onMessage: (String) -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val context = LocalContext.current
-    val powerManager = remember(context) {
-        context.getSystemService(Context.POWER_SERVICE) as PowerManager
-    }
-    val isBatteryUnrestricted = remember(context, uiState.prefs.autoSwitchEnabled) {
-        powerManager.isIgnoringBatteryOptimizations(context.packageName)
-    }
+
+    var showSuggestionDialog by remember { mutableStateOf(false) }
+    var suggestionCategory by remember { mutableStateOf(SUGGESTION_CATEGORIES.first()) }
+    var suggestionTitle by remember { mutableStateOf("") }
+    var suggestionDetails by remember { mutableStateOf("") }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -87,40 +88,10 @@ fun SettingsBottomSheet(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Text(
-                text = "Schedule & Output Settings",
+                text = "App Settings & Community",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
             )
-
-            // Wallpaper Target
-            Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)),
-                shape = RoundedCornerShape(16.dp),
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text(
-                        text = "Wallpaper Target",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                        WallpaperTarget.entries.forEachIndexed { idx, target ->
-                            SegmentedButton(
-                                selected = uiState.prefs.target == target,
-                                onClick = { onTargetSelected(target) },
-                                shape = SegmentedButtonDefaults.itemShape(idx, WallpaperTarget.entries.size),
-                            ) {
-                                Text(target.label, fontSize = 12.sp, maxLines = 1)
-                            }
-                        }
-                    }
-                }
-            }
 
             // Pin Widget Shortcut
             Button(
@@ -133,9 +104,53 @@ fun SettingsBottomSheet(
                 Text(if (uiState.hasPlacedWidgets) "Add Another Home Widget" else "Add Selah Widget to Home Screen")
             }
 
-            // Sunday 12:00 AM Auto-Switch
+            // GitHub Repository Link
             Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                ),
+                shape = RoundedCornerShape(16.dp),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Code,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "GitHub Repository",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            text = "victorsamueli/selah-verse-wallpaper",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    OutlinedButton(onClick = {
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(SELAH_GITHUB_URL))
+                        context.startActivity(intent)
+                    }) {
+                        Text("Open")
+                        Spacer(Modifier.width(4.dp))
+                        Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(15.dp))
+                    }
+                }
+            }
+
+            // User Suggestions / Feature Feedback
+            Card(
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                ),
                 shape = RoundedCornerShape(16.dp),
             ) {
                 Column(
@@ -145,127 +160,131 @@ fun SettingsBottomSheet(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Feedback,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.secondary,
+                        )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Auto-change every Sunday 12:00 AM",
+                                text = "Suggest an Improvement",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.SemiBold,
                             )
                             Text(
-                                text = if (uiState.prefs.autoSwitchEnabled) {
-                                    "Next switch: ${uiState.nextSundayFormatted}"
-                                } else {
-                                    "Paused — manual apply only"
-                                },
+                                text = "Share feature ideas or feedback directly via GitHub Issues (no server setup needed).",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        Switch(
-                            checked = uiState.prefs.autoSwitchEnabled,
-                            onCheckedChange = onToggleAutoSwitch,
-                        )
                     }
-
-                    if (uiState.prefs.autoSwitchEnabled && (!uiState.canScheduleExactAlarms || !isBatteryUnrestricted)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            if (!uiState.canScheduleExactAlarms && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                                AssistChip(
-                                    onClick = {
-                                        val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
-                                            data = Uri.parse("package:${context.packageName}")
-                                        }
-                                        context.startActivity(intent)
-                                    },
-                                    label = { Text("Allow Exact Alarm") },
-                                    leadingIcon = {
-                                        Icon(Icons.Rounded.Alarm, contentDescription = null, modifier = Modifier.size(16.dp))
-                                    },
-                                )
-                            }
-                            if (!isBatteryUnrestricted) {
-                                AssistChip(
-                                    onClick = {
-                                        val intent = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
-                                        context.startActivity(intent)
-                                    },
-                                    label = { Text("Unrestricted Battery") },
-                                    leadingIcon = {
-                                        Icon(Icons.Rounded.BatterySaver, contentDescription = null, modifier = Modifier.size(16.dp))
-                                    },
-                                )
-                            }
-                        }
+                    OutlinedButton(
+                        onClick = { showSuggestionDialog = true },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Icon(Icons.Rounded.Feedback, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Write Suggestion")
                     }
                 }
             }
 
-            // Optional Extra Wallpaper Packs
-            Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)),
-                shape = RoundedCornerShape(16.dp),
-            ) {
+            Text(
+                text = "Selah v${BuildConfig.VERSION_NAME} · Offline-first Scripture Utility",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            Spacer(Modifier.height(14.dp))
+        }
+    }
+
+    if (showSuggestionDialog) {
+        val fullTitle = "[${suggestionCategory}] ${suggestionTitle.trim().ifEmpty { "App Suggestion" }}"
+        val fullBody = buildString {
+            appendLine("### Category")
+            appendLine(suggestionCategory)
+            appendLine()
+            appendLine("### Suggestion / Details")
+            appendLine(suggestionDetails.trim().ifEmpty { "(Describe your suggestion here)" })
+            appendLine()
+            appendLine("---")
+            appendLine("App: Selah v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+            appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL} (Android ${Build.VERSION.RELEASE})")
+        }
+
+        AlertDialog(
+            onDismissRequest = { showSuggestionDialog = false },
+            title = { Text("Suggest an Improvement") },
+            text = {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Text(
-                        text = "Optional Extra Wallpaper Packs",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    uiState.packStatuses.forEach { status ->
-                        val planId = PlanId.fromSlug(status.plan.id)
-                        val dlState = uiState.downloadStates[planId]
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(status.plan.label, style = MaterialTheme.typography.labelLarge)
-                                Text(
-                                    text = if (status.isDownloaded) "Downloaded (${status.downloadedMb})"
-                                    else "${status.plan.verses.size} extra backdrops",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            if (status.isDownloaded) {
-                                Icon(Icons.Rounded.CheckCircle, contentDescription = "Downloaded", tint = MaterialTheme.colorScheme.primary)
-                                IconButton(onClick = { onDeletePack(planId) }) {
-                                    Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete extra pack")
-                                }
-                            } else {
-                                OutlinedButton(
-                                    onClick = { onDownloadPack(status.plan) },
-                                    enabled = dlState !is DownloadState.Downloading,
-                                ) {
-                                    Icon(Icons.Rounded.CloudDownload, contentDescription = null, modifier = Modifier.size(16.dp))
-                                    Spacer(Modifier.width(6.dp))
-                                    Text("Get")
-                                }
-                            }
-                        }
-                        if (dlState is DownloadState.Downloading) {
-                            LinearProgressIndicator(
-                                progress = { dlState.progress },
-                                modifier = Modifier.fillMaxWidth(),
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        SUGGESTION_CATEGORIES.forEach { category ->
+                            FilterChip(
+                                selected = suggestionCategory == category,
+                                onClick = { suggestionCategory = category },
+                                label = { Text(category) },
                             )
                         }
                     }
+                    OutlinedTextField(
+                        value = suggestionTitle,
+                        onValueChange = { suggestionTitle = it },
+                        label = { Text("Short Summary") },
+                        placeholder = { Text("e.g. Add Malayalam Bible plan") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    OutlinedTextField(
+                        value = suggestionDetails,
+                        onValueChange = { suggestionDetails = it },
+                        label = { Text("Details") },
+                        placeholder = { Text("Tell us what would make Selah better...") },
+                        minLines = 3,
+                        maxLines = 6,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
-            }
-
-            Spacer(Modifier.height(16.dp))
-        }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    val issueUrl = "$SELAH_GITHUB_URL/issues/new" +
+                        "?title=${Uri.encode(fullTitle)}" +
+                        "&body=${Uri.encode(fullBody)}"
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(issueUrl))
+                    context.startActivity(intent)
+                    showSuggestionDialog = false
+                }) {
+                    Text("Submit on GitHub")
+                }
+            },
+            dismissButton = {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton(onClick = {
+                        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                        cm?.setPrimaryClip(ClipData.newPlainText("Selah Feedback", "$fullTitle\n\n$fullBody"))
+                        onMessage("Suggestion copied to clipboard")
+                    }) {
+                        Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("Copy")
+                    }
+                    TextButton(onClick = { showSuggestionDialog = false }) {
+                        Text("Cancel")
+                    }
+                }
+            },
+        )
     }
 }

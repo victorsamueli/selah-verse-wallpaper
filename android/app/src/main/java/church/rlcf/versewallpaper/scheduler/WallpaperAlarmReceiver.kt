@@ -35,11 +35,12 @@ class WallpaperAlarmReceiver : BroadcastReceiver() {
                     val verse = VerseRepository(appContext).getActiveVerse(
                         listId = state.selectedListId,
                         pinnedVerseId = state.pinnedVerseId,
+                        cadence = state.scheduleConfig.cadence,
                     )
                     if (isWeeklyTrigger || state.lastAppliedVerseId != verse.id) {
                         WallpaperSyncRunner.applyVerseAndRecord(appContext, prefs, state, verse)
                     }
-                    SundayMidnightScheduler.scheduleNext(appContext)
+                    SundayMidnightScheduler.scheduleNext(appContext, state.scheduleConfig)
                 }
             } finally {
                 pendingResult.finish()

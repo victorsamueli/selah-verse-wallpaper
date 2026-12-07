@@ -1,6 +1,7 @@
 package church.rlcf.versewallpaper.data
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
 
@@ -42,5 +43,51 @@ class VerseRepositoryTest {
         val week2 = VerseRepository.resolveVerseForDate(custom, LocalDate.of(2026, 1, 11), isCustom = true)
         assertEquals("c1", week1.id)
         assertEquals("c2", week2.id)
+    }
+
+    @Test
+    fun `daily cadence rotates day by day`() {
+        val day1 = VerseRepository.resolveVerseForDate(
+            sampleVerses,
+            LocalDate.of(2026, 1, 1),
+            cadence = ScheduleCadence.DAILY,
+        )
+        val day2 = VerseRepository.resolveVerseForDate(
+            sampleVerses,
+            LocalDate.of(2026, 1, 2),
+            cadence = ScheduleCadence.DAILY,
+        )
+        val day3 = VerseRepository.resolveVerseForDate(
+            sampleVerses,
+            LocalDate.of(2026, 1, 3),
+            cadence = ScheduleCadence.DAILY,
+        )
+        assertEquals("v1", day1.id)
+        assertEquals("v2", day2.id)
+        assertEquals("v3", day3.id)
+    }
+
+    @Test
+    fun `toCsvPreview formats quoted CSV rows cleanly`() {
+        val plan = PlanData(
+            id = "primary",
+            label = "Primary",
+            isCustom = false,
+            verses = listOf(
+                VerseItem(
+                    id = "p1",
+                    weekNumber = 1,
+                    date = "2026-01-04",
+                    verseType = "PRO",
+                    text = "God is love, always",
+                    reference = "1 John 4:8",
+                    translation = "NASB",
+                    tags = listOf("Love", "Promise"),
+                )
+            ),
+        )
+        val csv = VerseRepository.toCsvPreview(plan)
+        assertTrue(csv.startsWith("week,date,type,reference,translation,text,tags\n"))
+        assertTrue(csv.contains("1,2026-01-04,PRO,1 John 4:8,NASB,\"God is love, always\",Love;Promise"))
     }
 }

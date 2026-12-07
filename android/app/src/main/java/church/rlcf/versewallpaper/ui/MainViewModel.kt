@@ -12,6 +12,7 @@ import church.rlcf.versewallpaper.data.OutputMode
 import church.rlcf.versewallpaper.data.PlanData
 import church.rlcf.versewallpaper.data.PlanId
 import church.rlcf.versewallpaper.data.PlanPackageManager
+import church.rlcf.versewallpaper.data.ScheduleConfig
 import church.rlcf.versewallpaper.data.StudioStyle
 import church.rlcf.versewallpaper.data.UserPreferences
 import church.rlcf.versewallpaper.data.UserPrefsState
@@ -59,7 +60,8 @@ data class PendingQuickSave(
 
 data class MainUiState(
     val prefs: UserPrefsState = UserPrefsState(),
-    val allLists: List<PlanData> = emptyList(),
+    val curatedPlans: List<PlanData> = emptyList(),
+    val visibleLists: List<PlanData> = emptyList(),
     val activeList: PlanData? = null,
     val activeVerse: VerseItem? = null,
     val isPinnedVerse: Boolean = false,
@@ -70,14 +72,14 @@ data class MainUiState(
     val isApplying: Boolean = false,
     val packStatuses: List<PackStatusUi> = emptyList(),
     val downloadStates: Map<PlanId, DownloadState> = emptyMap(),
-    val nextSundayFormatted: String = "",
+    val nextTriggerFormatted: String = "",
     val canScheduleExactAlarms: Boolean = true,
     val hasPlacedWidgets: Boolean = false,
     val showGuidedTour: Boolean = false,
     val pendingQuickSave: PendingQuickSave? = null,
 ) {
     val customDatabases: List<PlanData>
-        get() = allLists.filter { it.isCustom }
+        get() = visibleLists.filter { it.isCustom }
 }
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
@@ -119,12 +121,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 val tourOverride = values[4] as Boolean?
                 val quickSave = values[5] as PendingQuickSave?
 
-                val lists = withContext(Dispatchers.IO) { repo.loadAllLists() }
-                val activeList = lists.firstOrNull { it.id == prefState.selectedListId } ?: lists.first()
-                val activeVerse = repo.getActiveVerse(activeList.id, prefState.pinnedVerseId, LocalDate.now())
+                val curatedPlans = withContext(Dispatchers.IO) { repo.loadBuiltInPlans() }
+                val visibleLists = withContext(Dispatchers.IO) {
+                    repo.loadVisibleLists(prefState.addedCuratedIds)
+                }
+                val activeList = visibleLists.firstOrNull { it.id == prefState.selectedListId }
+                    ?: visibleLists.firstOrNull()
+                    ?: curatedPlans.first()
+                val activeVerse = repo.getActiveVerse(
+                    listId = activeList.id,
+                    pinnedVerseId = prefState.pinnedVerseId,
+                    today = LocalDate.now(),
+                    cadence = prefState.scheduleConfig.cadence,
+                )
                 val backdrops = withContext(Dispatchers.IO) { catalog.allBackdrops() }
-                val builtIn = lists.filterNot { it.isCustom }
-                val packStatuses = builtIn.map { plan ->
+                val packStatuses = curatedPlans.map { plan ->
                     val id = PlanId.fromSlug(plan.id)
                     val downloaded = packageManager.isPlanDownloaded(plan)
                     val bytes = packageManager.downloadedBytes(id)
@@ -134,12 +145,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         downloadedMb = String.format(Locale.US, "%.1f MB", bytes / (1024f * 1024f)),
                     )
                 }
-                val nextSunday = SundayMidnightScheduler.nextSundayMidnight()
+                val nextTrigger = SundayMidnightScheduler.nextTrigger(config = prefState.scheduleConfig)
                     .format(DateTimeFormatter.ofPattern("EEE, MMM d 'at' h:mm a", Locale.ENGLISH))
 
                 MainUiState(
                     prefs = prefState,
-                    allLists = lists,
+                    curatedPlans = curatedPlans,
+                    visibleLists = visibleLists,
                     activeList = activeList,
                     activeVerse = activeVerse,
                     isPinnedVerse = !prefState.pinnedVerseId.isNullOrBlank(),
@@ -150,7 +162,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     isApplying = _uiState.value.isApplying,
                     packStatuses = packStatuses,
                     downloadStates = downloads,
-                    nextSundayFormatted = nextSunday,
+                    nextTriggerFormatted = nextTrigger,
                     canScheduleExactAlarms = SundayMidnightScheduler.canScheduleExactAlarms(application),
                     hasPlacedWidgets = SelahWidgetProvider.hasPlacedWidgets(application),
                     showGuidedTour = tourOverride ?: !prefState.hasCompletedOnboarding,
@@ -159,7 +171,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }.collect { next ->
                 _uiState.value = next
                 if (next.prefs.autoSwitchEnabled && next.prefs.outputMode != OutputMode.NONE) {
-                    SundayMidnightScheduler.scheduleNext(application)
+                    SundayMidnightScheduler.scheduleNext(application, next.prefs.scheduleConfig)
                 }
                 next.activeVerse?.let { verse ->
                     renderPreviews(next.prefs.selectedBackdropId, verse, next.prefs.style)
@@ -405,11 +417,39 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun deleteCustomList(listId: String) {
         viewModelScope.launch(Dispatchers.IO) {
             repo.deleteCustomList(listId)
-            if (_uiState.value.prefs.selectedListId == listId) {
-                prefs.setSelectedList(PlanId.ADULT.slug, clearPin = true)
+            val remaining = repo.loadVisibleLists(prefs.current().addedCuratedIds)
+            if (_uiState.value.prefs.selectedListId == listId && remaining.isNotEmpty()) {
+                prefs.setSelectedList(remaining.first().id, clearPin = true)
             }
             _refreshTick.update { it + 1 }
             _messages.tryEmit("Deleted custom database")
+        }
+    }
+
+    fun addCuratedList(listId: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            prefs.addCuratedList(listId)
+            prefs.setSelectedList(listId, clearPin = true)
+            _refreshTick.update { it + 1 }
+            val label = repo.getList(listId).label
+            _messages.tryEmit("Added & opened '$label'")
+        }
+    }
+
+    fun removeCuratedList(listId: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val current = prefs.current()
+            val remaining = repo.loadVisibleLists(current.addedCuratedIds - listId)
+            if (remaining.isEmpty()) {
+                _messages.tryEmit("Keep at least one active database")
+                return@launch
+            }
+            prefs.removeCuratedList(listId)
+            if (current.selectedListId == listId) {
+                prefs.setSelectedList(remaining.first().id, clearPin = true)
+            }
+            _refreshTick.update { it + 1 }
+            _messages.tryEmit("Removed curated list from Your Databases")
         }
     }
 
@@ -427,18 +467,54 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun sampleCsvContent(): String = DelimitedVerseParser.generateSampleCsv()
 
     fun selectTarget(target: WallpaperTarget) {
-        viewModelScope.launch { prefs.setTarget(target) }
+        viewModelScope.launch {
+            prefs.setTarget(target)
+            val state = _uiState.value
+            if (state.prefs.outputMode.isWallpaperEnabled) {
+                state.activeVerse?.let { verse ->
+                    applyWallpaperBitmap(verse, state.prefs.selectedBackdropId, state.prefs.style, target)
+                    _messages.tryEmit("Wallpaper target: ${target.label}")
+                }
+            }
+        }
     }
 
     fun toggleAutoSwitch(enabled: Boolean) {
         viewModelScope.launch {
             prefs.setAutoSwitchEnabled(enabled)
+            val config = _uiState.value.prefs.scheduleConfig
             if (enabled) {
-                SundayMidnightScheduler.scheduleNext(getApplication())
-                _messages.tryEmit("Sunday 12:00 AM auto-switch enabled")
+                SundayMidnightScheduler.scheduleNext(getApplication(), config)
+                _messages.tryEmit("Automatic schedule enabled")
             } else {
                 SundayMidnightScheduler.cancel(getApplication())
-                _messages.tryEmit("Auto-switch paused")
+                _messages.tryEmit("Schedule paused")
+            }
+        }
+    }
+
+    fun updateScheduleConfig(config: ScheduleConfig) {
+        viewModelScope.launch {
+            prefs.setScheduleConfig(config)
+            val state = _uiState.value
+            if (state.prefs.autoSwitchEnabled && state.prefs.outputMode != OutputMode.NONE) {
+                SundayMidnightScheduler.scheduleNext(getApplication(), config)
+            }
+            val refreshedListId = state.activeList?.id ?: state.prefs.selectedListId
+            val refreshedVerse = withContext(Dispatchers.IO) {
+                repo.getActiveVerse(
+                    listId = refreshedListId,
+                    pinnedVerseId = state.prefs.pinnedVerseId,
+                    today = LocalDate.now(),
+                    cadence = config.cadence,
+                )
+            }
+            if (state.prefs.outputMode.isWidgetEnabled) {
+                SelahWidgetProvider.updateAllWidgets(getApplication())
+            }
+            if (state.prefs.outputMode.isWallpaperEnabled && state.prefs.lastAppliedVerseId != refreshedVerse.id) {
+                applyWallpaperBitmap(refreshedVerse, state.prefs.selectedBackdropId, state.prefs.style, state.prefs.target)
+                prefs.recordApplied(refreshedVerse.id)
             }
         }
     }
@@ -538,7 +614,27 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun emitMessage(text: String) {
+        _messages.tryEmit(text)
+    }
+
     fun refreshSystemState() {
-        _refreshTick.update { it + 1 }
+        viewModelScope.launch {
+            val current = prefs.current()
+            val placedNow = SelahWidgetProvider.hasPlacedWidgets(getApplication())
+            if (placedNow && !current.wasWidgetPlaced) {
+                prefs.setWasWidgetPlaced(true)
+            } else if (current.wasWidgetPlaced && !placedNow && current.outputMode.isWidgetEnabled) {
+                prefs.setOutputMode(
+                    OutputMode.fromFlags(
+                        wallpaperEnabled = current.outputMode.isWallpaperEnabled,
+                        widgetEnabled = false,
+                    ),
+                )
+                prefs.setWasWidgetPlaced(false)
+                _messages.tryEmit("Home Widget removed · Turned OFF")
+            }
+            _refreshTick.update { it + 1 }
+        }
     }
 }

@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -606,61 +607,82 @@ private fun BackdropAndPositionTray(
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            item {
-                Surface(
-                    onClick = onPickPhoto,
-                    shape = RoundedCornerShape(10.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
-                    modifier = Modifier.size(54.dp, 82.dp),
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Surface(
+                onClick = onPickPhoto,
+                shape = RoundedCornerShape(10.dp),
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+                modifier = Modifier.size(54.dp, 82.dp),
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxSize(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
                 ) {
-                    Column(
-                        modifier = Modifier.fillMaxSize(),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
-                    ) {
-                        Icon(Icons.Rounded.AddPhotoAlternate, contentDescription = "Add Photo", modifier = Modifier.size(20.dp))
-                        Text("Photo", style = MaterialTheme.typography.labelSmall)
-                    }
+                    Icon(Icons.Rounded.AddPhotoAlternate, contentDescription = "Add Photo", modifier = Modifier.size(20.dp))
+                    Text("Photo", style = MaterialTheme.typography.labelSmall)
                 }
             }
-            items(backdrops, key = { it.id }) { item ->
-                val thumb by produceState<Bitmap?>(initialValue = null, item.id) {
-                    value = withContext(Dispatchers.IO) { onLoadThumbnail(item) }
+
+            if (backdrops.isNotEmpty()) {
+                val selectedIdx = backdrops.indexOfFirst { it.id == selectedBackdropId }.coerceAtLeast(0)
+                val halfMax = Int.MAX_VALUE / 2
+                val startIndex = remember(backdrops.size) {
+                    halfMax - (halfMax % backdrops.size) + selectedIdx
                 }
-                val isSelected = item.id == selectedBackdropId
-                Box(
-                    modifier = Modifier
-                        .size(54.dp, 82.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .border(
-                            width = if (isSelected) 2.5.dp else 1.dp,
-                            color = if (isSelected) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
-                            shape = RoundedCornerShape(10.dp),
-                        )
-                        .clickable { onSelectBackdrop(item.id) },
+                val listState = rememberLazyListState(initialFirstVisibleItemIndex = startIndex)
+                LazyRow(
+                    state = listState,
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    if (thumb != null) {
-                        Image(
-                            bitmap = thumb!!.asImageBitmap(),
-                            contentDescription = item.title,
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop,
-                        )
-                    }
-                    if (item is BackdropItem.CustomFile) {
+                    items(
+                        count = Int.MAX_VALUE,
+                        key = { index -> index },
+                    ) { index ->
+                        val item = backdrops[index % backdrops.size]
+                        val thumb by produceState<Bitmap?>(initialValue = null, item.id) {
+                            value = withContext(Dispatchers.IO) { onLoadThumbnail(item) }
+                        }
+                        val isSelected = item.id == selectedBackdropId
                         Box(
                             modifier = Modifier
-                                .align(Alignment.TopEnd)
-                                .padding(2.dp)
-                                .size(18.dp)
-                                .clip(CircleShape)
-                                .background(Color.Black.copy(alpha = 0.65f))
-                                .clickable { onDeleteCustom(item.id) },
-                            contentAlignment = Alignment.Center,
+                                .size(54.dp, 82.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .border(
+                                    width = if (isSelected) 2.5.dp else 1.dp,
+                                    color = if (isSelected) MaterialTheme.colorScheme.primary
+                                    else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
+                                    shape = RoundedCornerShape(10.dp),
+                                )
+                                .clickable { onSelectBackdrop(item.id) },
                         ) {
-                            Icon(Icons.Rounded.Close, contentDescription = "Delete", tint = Color.White, modifier = Modifier.size(12.dp))
+                            if (thumb != null) {
+                                Image(
+                                    bitmap = thumb!!.asImageBitmap(),
+                                    contentDescription = item.title,
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentScale = ContentScale.Crop,
+                                )
+                            }
+                            if (item is BackdropItem.CustomFile) {
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .padding(2.dp)
+                                        .size(18.dp)
+                                        .clip(CircleShape)
+                                        .background(Color.Black.copy(alpha = 0.65f))
+                                        .clickable { onDeleteCustom(item.id) },
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(Icons.Rounded.Close, contentDescription = "Delete", tint = Color.White, modifier = Modifier.size(12.dp))
+                                }
+                            }
                         }
                     }
                 }

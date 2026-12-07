@@ -7,10 +7,12 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import java.time.DayOfWeek
 
 private val Context.dataStore by preferencesDataStore(name = "rlcf_verse_prefs")
 
@@ -21,6 +23,9 @@ data class UserPrefsState(
     val outputMode: OutputMode = OutputMode.BOTH,
     val target: WallpaperTarget = WallpaperTarget.BOTH,
     val autoSwitchEnabled: Boolean = true,
+    val scheduleConfig: ScheduleConfig = ScheduleConfig(),
+    val addedCuratedIds: Set<String> = setOf(PlanId.ADULT.slug),
+    val wasWidgetPlaced: Boolean = false,
     val style: StudioStyle = StudioStyle(),
     val hasCompletedOnboarding: Boolean = false,
     val lastAppliedVerseId: String? = null,
@@ -37,6 +42,12 @@ class UserPreferences(private val context: Context) {
         val OUTPUT_MODE = stringPreferencesKey("output_mode")
         val WALLPAPER_TARGET = stringPreferencesKey("wallpaper_target")
         val AUTO_SWITCH = booleanPreferencesKey("auto_switch_enabled")
+        val SCHEDULE_CADENCE = stringPreferencesKey("schedule_cadence")
+        val SCHEDULE_DAY_OF_WEEK = intPreferencesKey("schedule_day_of_week")
+        val SCHEDULE_HOUR = intPreferencesKey("schedule_hour")
+        val SCHEDULE_MINUTE = intPreferencesKey("schedule_minute")
+        val ADDED_CURATED_IDS = stringSetPreferencesKey("added_curated_ids")
+        val WAS_WIDGET_PLACED = booleanPreferencesKey("was_widget_placed")
 
         val ALIGNMENT = stringPreferencesKey("style_alignment")
         val FONT = stringPreferencesKey("style_font")
@@ -63,6 +74,11 @@ class UserPreferences(private val context: Context) {
         val listId = prefs[Keys.SELECTED_LIST_ID]
             ?: prefs[Keys.LEGACY_SELECTED_PLAN]
             ?: PlanId.ADULT.slug
+        val builtInSlugs = PlanId.entries.map { it.slug }.toSet()
+        val addedCuratedIds = prefs[Keys.ADDED_CURATED_IDS] ?: buildSet {
+            add(PlanId.ADULT.slug)
+            if (listId in builtInSlugs) add(listId)
+        }
         UserPrefsState(
             selectedListId = listId,
             pinnedVerseId = prefs[Keys.PINNED_VERSE_ID]?.takeIf { it.isNotBlank() },
@@ -70,6 +86,14 @@ class UserPreferences(private val context: Context) {
             outputMode = OutputMode.fromName(prefs[Keys.OUTPUT_MODE]),
             target = WallpaperTarget.fromName(prefs[Keys.WALLPAPER_TARGET]),
             autoSwitchEnabled = prefs[Keys.AUTO_SWITCH] ?: true,
+            scheduleConfig = ScheduleConfig(
+                cadence = ScheduleCadence.fromName(prefs[Keys.SCHEDULE_CADENCE]),
+                dayOfWeekValue = (prefs[Keys.SCHEDULE_DAY_OF_WEEK] ?: DayOfWeek.SUNDAY.value).coerceIn(1, 7),
+                hour = (prefs[Keys.SCHEDULE_HOUR] ?: 0).coerceIn(0, 23),
+                minute = (prefs[Keys.SCHEDULE_MINUTE] ?: 0).coerceIn(0, 59),
+            ),
+            addedCuratedIds = addedCuratedIds,
+            wasWidgetPlaced = prefs[Keys.WAS_WIDGET_PLACED] ?: false,
             style = StudioStyle(
                 alignment = VerseAlignment.fromName(prefs[Keys.ALIGNMENT]),
                 font = VerseFont.fromName(prefs[Keys.FONT]),
@@ -126,6 +150,33 @@ class UserPreferences(private val context: Context) {
 
     suspend fun setAutoSwitchEnabled(enabled: Boolean) {
         context.dataStore.edit { it[Keys.AUTO_SWITCH] = enabled }
+    }
+
+    suspend fun setScheduleConfig(config: ScheduleConfig) {
+        context.dataStore.edit {
+            it[Keys.SCHEDULE_CADENCE] = config.cadence.name
+            it[Keys.SCHEDULE_DAY_OF_WEEK] = config.dayOfWeekValue.coerceIn(1, 7)
+            it[Keys.SCHEDULE_HOUR] = config.hour.coerceIn(0, 23)
+            it[Keys.SCHEDULE_MINUTE] = config.minute.coerceIn(0, 59)
+        }
+    }
+
+    suspend fun addCuratedList(listId: String) {
+        context.dataStore.edit { prefs ->
+            val current = prefs[Keys.ADDED_CURATED_IDS] ?: setOf(PlanId.ADULT.slug)
+            prefs[Keys.ADDED_CURATED_IDS] = current + listId
+        }
+    }
+
+    suspend fun removeCuratedList(listId: String) {
+        context.dataStore.edit { prefs ->
+            val current = prefs[Keys.ADDED_CURATED_IDS] ?: setOf(PlanId.ADULT.slug)
+            prefs[Keys.ADDED_CURATED_IDS] = current - listId
+        }
+    }
+
+    suspend fun setWasWidgetPlaced(placed: Boolean) {
+        context.dataStore.edit { it[Keys.WAS_WIDGET_PLACED] = placed }
     }
 
     suspend fun setOnboardingCompleted(completed: Boolean) {

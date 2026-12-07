@@ -24,11 +24,12 @@ class SundaySafetyWorker(
         val currentVerse = VerseRepository(applicationContext).getActiveVerse(
             listId = state.selectedListId,
             pinnedVerseId = state.pinnedVerseId,
+            cadence = state.scheduleConfig.cadence,
         )
         if (state.lastAppliedVerseId != currentVerse.id) {
             WallpaperSyncRunner.applyVerseAndRecord(applicationContext, prefs, state, currentVerse)
         }
-        SundayMidnightScheduler.scheduleNext(applicationContext)
+        SundayMidnightScheduler.scheduleNext(applicationContext, state.scheduleConfig)
         return Result.success()
     }
 }

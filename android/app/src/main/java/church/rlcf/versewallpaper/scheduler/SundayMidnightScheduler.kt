@@ -8,7 +8,10 @@ import android.os.Build
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import church.rlcf.versewallpaper.data.ScheduleCadence
+import church.rlcf.versewallpaper.data.ScheduleConfig
 import java.time.DayOfWeek
+import java.time.LocalTime
 import java.time.ZonedDateTime
 import java.time.temporal.TemporalAdjusters
 import java.util.concurrent.TimeUnit
@@ -19,11 +22,41 @@ object SundayMidnightScheduler {
     private const val REQUEST_CODE = 202601
     private const val WORK_NAME = "rlcf_sunday_safety_check"
 
+    fun nextTrigger(
+        now: ZonedDateTime = ZonedDateTime.now(),
+        config: ScheduleConfig = ScheduleConfig(),
+    ): ZonedDateTime {
+        val targetTime = LocalTime.of(config.hour.coerceIn(0, 23), config.minute.coerceIn(0, 59))
+        return when (config.cadence) {
+            ScheduleCadence.DAILY -> {
+                val todayAtTarget = now.toLocalDate().atTime(targetTime).atZone(now.zone)
+                if (todayAtTarget.isAfter(now)) todayAtTarget else todayAtTarget.plusDays(1)
+            }
+            ScheduleCadence.WEEKLY -> {
+                val sameOrNextDay = now.toLocalDate()
+                    .with(TemporalAdjusters.nextOrSame(config.dayOfWeek))
+                    .atTime(targetTime)
+                    .atZone(now.zone)
+                if (sameOrNextDay.isAfter(now)) sameOrNextDay else sameOrNextDay.plusWeeks(1)
+            }
+        }
+    }
+
+    fun nextTriggerMillis(
+        now: ZonedDateTime = ZonedDateTime.now(),
+        config: ScheduleConfig = ScheduleConfig(),
+    ): Long = nextTrigger(now, config).toInstant().toEpochMilli()
+
     fun nextSundayMidnight(now: ZonedDateTime = ZonedDateTime.now()): ZonedDateTime {
-        // Always strictly in the future: if today is Sunday 00:05, next() returns next Sunday 00:00.
-        return now.toLocalDate()
-            .with(TemporalAdjusters.next(DayOfWeek.SUNDAY))
-            .atStartOfDay(now.zone)
+        return nextTrigger(
+            now = now,
+            config = ScheduleConfig(
+                cadence = ScheduleCadence.WEEKLY,
+                dayOfWeekValue = DayOfWeek.SUNDAY.value,
+                hour = 0,
+                minute = 0,
+            ),
+        )
     }
 
     fun nextSundayMidnightMillis(now: ZonedDateTime = ZonedDateTime.now()): Long {
@@ -36,9 +69,13 @@ object SundayMidnightScheduler {
         return am.canScheduleExactAlarms()
     }
 
-    fun scheduleNext(context: Context, now: ZonedDateTime = ZonedDateTime.now()) {
+    fun scheduleNext(
+        context: Context,
+        config: ScheduleConfig = ScheduleConfig(),
+        now: ZonedDateTime = ZonedDateTime.now(),
+    ) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val triggerAtMillis = nextSundayMidnightMillis(now)
+        val triggerAtMillis = nextTriggerMillis(now, config)
         val intent = buildPendingIntent(context)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()) {

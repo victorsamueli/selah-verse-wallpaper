@@ -1,6 +1,27 @@
 package church.rlcf.versewallpaper.data
 
 import kotlinx.serialization.Serializable
+import java.time.DayOfWeek
+
+enum class ScheduleCadence(val label: String) {
+    WEEKLY("Weekly"),
+    DAILY("Daily");
+
+    companion object {
+        fun fromName(name: String?): ScheduleCadence =
+            entries.firstOrNull { it.name == name } ?: WEEKLY
+    }
+}
+
+data class ScheduleConfig(
+    val cadence: ScheduleCadence = ScheduleCadence.WEEKLY,
+    val dayOfWeekValue: Int = DayOfWeek.SUNDAY.value,
+    val hour: Int = 0,
+    val minute: Int = 0,
+) {
+    val dayOfWeek: DayOfWeek
+        get() = DayOfWeek.of(dayOfWeekValue.coerceIn(1, 7))
+}
 
 enum class PlanId(val slug: String, val displayName: String, val subtitle: String) {
     ADULT("adult", "Adults & Youth", "52 weekly verses · 2026"),

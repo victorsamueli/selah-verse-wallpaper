@@ -22,11 +22,15 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import church.rlcf.versewallpaper.data.WallpaperTarget
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -46,6 +50,7 @@ fun HomeScreen(
     uiState: MainUiState,
     onToggleWallpaper: (Boolean) -> Unit,
     onToggleWidget: (Boolean) -> Unit,
+    onTargetSelected: (WallpaperTarget) -> Unit,
     onOpenStudioWallpaper: () -> Unit,
     onOpenStudioWidget: () -> Unit,
     modifier: Modifier = Modifier,
@@ -166,6 +171,19 @@ fun HomeScreen(
                                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                                 )
                             }
+                        }
+                    }
+                }
+
+                // Target selector directly underneath the Wallpaper preview
+                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                    WallpaperTarget.entries.forEachIndexed { idx, target ->
+                        SegmentedButton(
+                            selected = uiState.prefs.target == target,
+                            onClick = { onTargetSelected(target) },
+                            shape = SegmentedButtonDefaults.itemShape(idx, WallpaperTarget.entries.size),
+                        ) {
+                            Text(target.label, fontSize = 12.sp, maxLines = 1)
                         }
                     }
                 }
