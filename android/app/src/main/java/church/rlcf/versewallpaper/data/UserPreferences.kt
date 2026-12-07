@@ -21,13 +21,14 @@ data class UserPrefsState(
     val selectedListId: String = PlanId.ADULT.slug,
     val pinnedVerseId: String? = null,
     val selectedBackdropId: String = WallpaperCatalog.DEFAULT_BACKDROP_ID,
-    val outputMode: OutputMode = OutputMode.BOTH,
+    val outputMode: OutputMode = OutputMode.NONE,
     val target: WallpaperTarget = WallpaperTarget.BOTH,
     val autoSwitchEnabled: Boolean = true,
     val scheduleConfig: ScheduleConfig = ScheduleConfig(),
     val addedCuratedIds: Set<String> = setOf(PlanId.ADULT.slug),
     val wasWidgetPlaced: Boolean = false,
-    val appTheme: AppThemePalette = AppThemePalette.COSMOS_GOLD,
+    val themeAppearance: ThemeAppearance = ThemeAppearance.SYSTEM,
+    val themeAccent: ThemeAccent = ThemeAccent.GOLD,
     val style: StudioStyle = StudioStyle(),
     val hasCompletedOnboarding: Boolean = false,
     val lastAppliedVerseId: String? = null,
@@ -50,7 +51,9 @@ class UserPreferences(private val context: Context) {
         val SCHEDULE_MINUTE = intPreferencesKey("schedule_minute")
         val ADDED_CURATED_IDS = stringSetPreferencesKey("added_curated_ids")
         val WAS_WIDGET_PLACED = booleanPreferencesKey("was_widget_placed")
-        val APP_THEME = stringPreferencesKey("app_theme")
+        val THEME_APPEARANCE = stringPreferencesKey("theme_appearance")
+        val THEME_ACCENT = stringPreferencesKey("theme_accent")
+        val LEGACY_APP_THEME = stringPreferencesKey("app_theme")
 
         val ALIGNMENT = stringPreferencesKey("style_alignment")
         val FONT = stringPreferencesKey("style_font")
@@ -103,7 +106,9 @@ class UserPreferences(private val context: Context) {
             ),
             addedCuratedIds = addedCuratedIds,
             wasWidgetPlaced = prefs[Keys.WAS_WIDGET_PLACED] ?: false,
-            appTheme = AppThemePalette.fromName(prefs[Keys.APP_THEME]),
+            themeAppearance = ThemeAppearance.fromName(prefs[Keys.THEME_APPEARANCE]),
+            themeAccent = prefs[Keys.THEME_ACCENT]?.let { ThemeAccent.fromName(it) }
+                ?: ThemeAccent.migrateLegacyPalette(prefs[Keys.LEGACY_APP_THEME]),
             style = readStudioStyle(prefs),
             hasCompletedOnboarding = prefs[Keys.ONBOARDING_COMPLETED] ?: false,
             lastAppliedVerseId = prefs[Keys.LAST_APPLIED_VERSE_ID],
@@ -177,8 +182,12 @@ class UserPreferences(private val context: Context) {
         context.dataStore.edit { it[Keys.ONBOARDING_COMPLETED] = completed }
     }
 
-    suspend fun setAppTheme(theme: AppThemePalette) {
-        context.dataStore.edit { it[Keys.APP_THEME] = theme.name }
+    suspend fun setThemeAppearance(appearance: ThemeAppearance) {
+        context.dataStore.edit { it[Keys.THEME_APPEARANCE] = appearance.name }
+    }
+
+    suspend fun setThemeAccent(accent: ThemeAccent) {
+        context.dataStore.edit { it[Keys.THEME_ACCENT] = accent.name }
     }
 
     private fun readStudioStyle(prefs: Preferences): StudioStyle {

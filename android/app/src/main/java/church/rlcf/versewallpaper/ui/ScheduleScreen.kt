@@ -26,9 +26,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccessTime
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.BatterySaver
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.CloudDownload
-import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
@@ -36,8 +33,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SegmentedButton
@@ -53,9 +48,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import church.rlcf.versewallpaper.data.DownloadState
-import church.rlcf.versewallpaper.data.PlanData
-import church.rlcf.versewallpaper.data.PlanId
 import church.rlcf.versewallpaper.data.ScheduleCadence
 import church.rlcf.versewallpaper.data.ScheduleConfig
 import java.time.DayOfWeek
@@ -80,8 +72,6 @@ fun ScheduleScreen(
     onToggleAutoSwitch: (Boolean) -> Unit,
     onUpdateScheduleConfig: (ScheduleConfig) -> Unit,
     onApplyNow: () -> Unit,
-    onDownloadPack: (PlanData) -> Unit,
-    onDeletePack: (PlanId) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -283,73 +273,6 @@ fun ScheduleScreen(
                 if (uiState.isApplying) "Applying..."
                 else "Apply Active Verse Now (${uiState.prefs.target.label})"
             )
-        }
-
-        // Optional Extra Wallpaper Packs
-        Card(
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            shape = RoundedCornerShape(18.dp),
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Text(
-                    text = "Optional Extra Wallpaper Packs",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Text(
-                    text = "Download full archival verse backdrops from GitHub when offline high-resolution images are needed.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                uiState.packStatuses.forEach { status ->
-                    val planId = PlanId.fromSlug(status.plan.id)
-                    val dlState = uiState.downloadStates[planId]
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(status.plan.label, style = MaterialTheme.typography.labelLarge)
-                            Text(
-                                text = if (status.isDownloaded) "Downloaded (${status.downloadedMb})"
-                                else "${status.plan.verses.size} extra backdrops",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        if (status.isDownloaded) {
-                            Icon(
-                                Icons.Rounded.CheckCircle,
-                                contentDescription = "Downloaded",
-                                tint = MaterialTheme.colorScheme.primary,
-                            )
-                            IconButton(onClick = { onDeletePack(planId) }) {
-                                Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete extra pack")
-                            }
-                        } else {
-                            OutlinedButton(
-                                onClick = { onDownloadPack(status.plan) },
-                                enabled = dlState !is DownloadState.Downloading,
-                            ) {
-                                Icon(Icons.Rounded.CloudDownload, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("Get")
-                            }
-                        }
-                    }
-                    if (dlState is DownloadState.Downloading) {
-                        LinearProgressIndicator(
-                            progress = { dlState.progress },
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
-                }
-            }
         }
 
         Spacer(Modifier.height(10.dp))

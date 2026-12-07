@@ -63,8 +63,8 @@ private val TOUR_STEPS = listOf(
     ),
     TourStep(
         title = "Studio: Make It Yours",
-        subtitle = "Typography, Blur & Loop Carousel",
-        description = "Switch to Studio to spin through backdrops endlessly or pick your own photo, choose fonts, alignment, colors, blur, and dark hue.",
+        subtitle = "Fonts, Layout, Top Bar & Scene",
+        description = "Switch to Studio to pick bundled or downloadable Google Fonts, adjust spacing and Top Bar framing, or customize backdrops and Widget Card colours.",
         icon = Icons.Rounded.AutoAwesome,
     ),
     TourStep(
@@ -76,7 +76,7 @@ private val TOUR_STEPS = listOf(
     TourStep(
         title = "Schedule: Automatic Renewal",
         subtitle = "Weekly or Daily Rotation",
-        description = "Open the Schedule tab to set Weekly (default Sunday 12:00 AM) or Daily rotation, choose exact time, and download optional extra wallpaper packs.",
+        description = "Open the Schedule tab to set Weekly (default Sunday 12:00 AM) or Daily rotation, choose exact time, and apply updates right away.",
         icon = Icons.Rounded.Schedule,
     ),
 )

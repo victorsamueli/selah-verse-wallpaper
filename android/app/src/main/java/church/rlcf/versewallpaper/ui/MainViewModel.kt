@@ -5,7 +5,6 @@ import android.graphics.Bitmap
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import church.rlcf.versewallpaper.data.AppThemePalette
 import church.rlcf.versewallpaper.data.BackdropItem
 import church.rlcf.versewallpaper.data.DelimitedVerseParser
 import church.rlcf.versewallpaper.data.DownloadState
@@ -18,6 +17,8 @@ import church.rlcf.versewallpaper.data.PlanPackageManager
 import church.rlcf.versewallpaper.data.ScheduleCadence
 import church.rlcf.versewallpaper.data.ScheduleConfig
 import church.rlcf.versewallpaper.data.StudioStyle
+import church.rlcf.versewallpaper.data.ThemeAccent
+import church.rlcf.versewallpaper.data.ThemeAppearance
 import church.rlcf.versewallpaper.data.UserPreferences
 import church.rlcf.versewallpaper.data.UserPrefsState
 import church.rlcf.versewallpaper.data.VerseItem
@@ -137,13 +138,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 }
                 val activeList = visibleLists.firstOrNull { it.id == prefState.selectedListId }
                     ?: visibleLists.firstOrNull()
-                    ?: curatedPlans.first()
-                val activeVerse = repo.getActiveVerse(
-                    listId = activeList.id,
-                    pinnedVerseId = prefState.pinnedVerseId,
-                    today = LocalDate.now(),
-                    cadence = prefState.scheduleConfig.cadence,
-                )
+                val activeVerse = if (activeList != null) {
+                    repo.getActiveVerse(
+                        listId = activeList.id,
+                        pinnedVerseId = prefState.pinnedVerseId,
+                        today = LocalDate.now(),
+                        cadence = prefState.scheduleConfig.cadence,
+                    )
+                } else {
+                    VerseItem(
+                        id = "empty_placeholder",
+                        weekNumber = 1,
+                        text = "Add a database in Database tab to display a verse.",
+                        reference = "Selah",
+                    )
+                }
                 val backdrops = withContext(Dispatchers.IO) { catalog.allBackdrops() }
                 val downloadedFonts = withContext(Dispatchers.IO) {
                     FontCatalog.downloadedFontIds(application)
@@ -446,8 +455,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch(Dispatchers.IO) {
             repo.deleteCustomList(listId)
             val remaining = repo.loadVisibleLists(prefs.current().addedCuratedIds)
-            if (_uiState.value.prefs.selectedListId == listId && remaining.isNotEmpty()) {
-                prefs.setSelectedList(remaining.first().id, clearPin = true)
+            if (_uiState.value.prefs.selectedListId == listId) {
+                prefs.setSelectedList(remaining.firstOrNull()?.id.orEmpty(), clearPin = true)
             }
             _refreshTick.update { it + 1 }
             _messages.tryEmit("Deleted custom database")
@@ -468,16 +477,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch(Dispatchers.IO) {
             val current = prefs.current()
             val remaining = repo.loadVisibleLists(current.addedCuratedIds - listId)
-            if (remaining.isEmpty()) {
-                _messages.tryEmit("Keep at least one active database")
-                return@launch
-            }
             prefs.removeCuratedList(listId)
             if (current.selectedListId == listId) {
-                prefs.setSelectedList(remaining.first().id, clearPin = true)
+                prefs.setSelectedList(remaining.firstOrNull()?.id.orEmpty(), clearPin = true)
             }
             _refreshTick.update { it + 1 }
-            _messages.tryEmit("Removed curated list from Your Databases")
+            _messages.tryEmit("Removed database from Your Databases")
         }
     }
 
@@ -549,6 +554,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun applyCurrentOutput() {
         val verse = _uiState.value.activeVerse ?: return
+        if (verse.id == "empty_placeholder") {
+            _messages.tryEmit("Add a database in Database tab first")
+            return
+        }
         viewModelScope.launch {
             applyVerseToActiveOutputs(verse)
         }
@@ -614,8 +623,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun selectAppTheme(palette: AppThemePalette) {
-        viewModelScope.launch { prefs.setAppTheme(palette) }
+    fun selectThemeAppearance(appearance: ThemeAppearance) {
+        viewModelScope.launch { prefs.setThemeAppearance(appearance) }
+    }
+
+    fun selectThemeAccent(accent: ThemeAccent) {
+        viewModelScope.launch { prefs.setThemeAccent(accent) }
     }
 
     fun downloadFont(spec: FontSpec) {

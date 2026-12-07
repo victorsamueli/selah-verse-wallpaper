@@ -33,7 +33,6 @@ import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Feedback
 import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -45,6 +44,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -60,8 +62,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import church.rlcf.versewallpaper.BuildConfig
-import church.rlcf.versewallpaper.data.AppThemePalette
+import church.rlcf.versewallpaper.data.ThemeAccent
+import church.rlcf.versewallpaper.data.ThemeAppearance
 
 private const val SELAH_GITHUB_URL = "https://github.com/victorsamueli/selah-verse-wallpaper"
 private val SUGGESTION_CATEGORIES = listOf(
@@ -76,8 +80,8 @@ private val SUGGESTION_CATEGORIES = listOf(
 fun SettingsBottomSheet(
     uiState: MainUiState,
     onDismiss: () -> Unit,
-    onSelectTheme: (AppThemePalette) -> Unit,
-    onPinWidget: () -> Unit,
+    onSelectAppearance: (ThemeAppearance) -> Unit,
+    onSelectAccent: (ThemeAccent) -> Unit,
     onMessage: (String) -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -105,7 +109,7 @@ fun SettingsBottomSheet(
                 fontWeight = FontWeight.Bold,
             )
 
-            // App Theme Color Selector
+            // App Theme: Light / Dark / System + Secondary & Highlight Colour
             Card(
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
@@ -125,62 +129,69 @@ fun SettingsBottomSheet(
                         Icon(
                             imageVector = Icons.Rounded.Palette,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = MaterialTheme.colorScheme.secondary,
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "App Theme Colour",
+                                text = "App Theme",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.SemiBold,
                             )
                             Text(
-                                text = uiState.prefs.appTheme.label,
+                                text = "${uiState.prefs.themeAppearance.label} · ${uiState.prefs.themeAccent.label} highlights",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        items(AppThemePalette.entries) { palette ->
-                            val selected = uiState.prefs.appTheme == palette
+
+                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                        ThemeAppearance.entries.forEachIndexed { idx, mode ->
+                            SegmentedButton(
+                                selected = uiState.prefs.themeAppearance == mode,
+                                onClick = { onSelectAppearance(mode) },
+                                shape = SegmentedButtonDefaults.itemShape(idx, ThemeAppearance.entries.size),
+                            ) {
+                                Text(mode.label, fontSize = 12.sp, maxLines = 1)
+                            }
+                        }
+                    }
+
+                    Text(
+                        text = "Highlight & Secondary Colour",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        items(ThemeAccent.entries) { accent ->
+                            val selected = uiState.prefs.themeAccent == accent
                             Column(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
                                 Box(
                                     modifier = Modifier
-                                        .size(34.dp)
+                                        .size(32.dp)
                                         .clip(CircleShape)
-                                        .background(Color(palette.swatchArgb))
+                                        .background(Color(accent.swatchArgb))
                                         .border(
                                             width = if (selected) 3.dp else 1.dp,
                                             color = if (selected) MaterialTheme.colorScheme.onSurface
                                             else MaterialTheme.colorScheme.outline,
                                             shape = CircleShape,
                                         )
-                                        .clickable { onSelectTheme(palette) },
+                                        .clickable { onSelectAccent(accent) },
                                 )
                                 Text(
-                                    text = palette.label.substringBefore(" "),
+                                    text = accent.label,
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = if (selected) MaterialTheme.colorScheme.onSurface
+                                    color = if (selected) MaterialTheme.colorScheme.secondary
                                     else MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                         }
                     }
                 }
-            }
-
-            // Pin Widget Shortcut
-            Button(
-                onClick = onPinWidget,
-                shape = RoundedCornerShape(14.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Icon(Icons.Rounded.Widgets, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(if (uiState.hasPlacedWidgets) "Add Another Home Widget" else "Add Selah Widget to Home Screen")
             }
 
             // GitHub Repository Link

@@ -58,7 +58,7 @@ enum class OutputMode(val label: String) {
 
     companion object {
         fun fromName(name: String?): OutputMode =
-            entries.firstOrNull { it.name == name } ?: BOTH
+            entries.firstOrNull { it.name == name } ?: NONE
 
         fun fromFlags(wallpaperEnabled: Boolean, widgetEnabled: Boolean): OutputMode = when {
             wallpaperEnabled && widgetEnabled -> BOTH
@@ -94,17 +94,36 @@ enum class VerseFont(val label: String, val typefaceName: String, val styleFlags
     }
 }
 
-enum class AppThemePalette(val label: String, val swatchArgb: Int) {
-    COSMOS_GOLD("Cosmos Gold", 0xFFF0C674.toInt()),
-    OCEAN_TEAL("Ocean Teal", 0xFF6ED6DF.toInt()),
-    FOREST_EMERALD("Forest Emerald", 0xFF7AD9A3.toInt()),
-    CRIMSON_ROSE("Crimson Rose", 0xFFF4A2B8.toInt()),
-    ROYAL_VIOLET("Royal Violet", 0xFFC6A8FF.toInt()),
-    AMOLED_BLACK("AMOLED Black", 0xFF1C2029.toInt());
+enum class ThemeAppearance(val label: String) {
+    SYSTEM("System"),
+    LIGHT("Light"),
+    DARK("Dark");
 
     companion object {
-        fun fromName(name: String?): AppThemePalette =
-            entries.firstOrNull { it.name == name } ?: COSMOS_GOLD
+        fun fromName(name: String?): ThemeAppearance =
+            entries.firstOrNull { it.name == name } ?: SYSTEM
+    }
+}
+
+enum class ThemeAccent(val label: String, val swatchArgb: Int) {
+    GOLD("Gold", 0xFFF0C674.toInt()),
+    INDIGO("Indigo", 0xFF7FA2FF.toInt()),
+    TEAL("Teal", 0xFF4CC6D1.toInt()),
+    EMERALD("Emerald", 0xFF56C98D.toInt()),
+    ROSE("Rose", 0xFFEA7D9B.toInt()),
+    VIOLET("Violet", 0xFFB38CFF.toInt());
+
+    companion object {
+        fun fromName(name: String?): ThemeAccent =
+            entries.firstOrNull { it.name == name } ?: GOLD
+
+        fun migrateLegacyPalette(name: String?): ThemeAccent = when (name) {
+            "OCEAN_TEAL" -> TEAL
+            "FOREST_EMERALD" -> EMERALD
+            "CRIMSON_ROSE" -> ROSE
+            "ROYAL_VIOLET" -> VIOLET
+            else -> GOLD
+        }
     }
 }
 

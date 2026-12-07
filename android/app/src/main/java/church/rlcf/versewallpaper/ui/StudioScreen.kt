@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -119,6 +118,17 @@ private val DARK_HUE_PRESETS = listOf(
     0xFF24140B.toInt(), // Warm Espresso
     0xFF1E0E2E.toInt(), // Royal Plum
     0xFF000000.toInt(), // Pure Black
+)
+
+private val WIDGET_CARD_COLOR_PRESETS = listOf(
+    0xFF0B1122.toInt(), // Deep Space
+    0xFF141E46.toInt(), // Night Indigo
+    0xFF0C291E.toInt(), // Pine Slate
+    0xFF29170D.toInt(), // Roasted Umber
+    0xFF2A1124.toInt(), // Burgundy Mist
+    0xFF000000.toInt(), // Pure Black
+    0xFF333D52.toInt(), // Frosted Slate
+    0xFFF5F7FC.toInt(), // Soft Ivory
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -319,7 +329,6 @@ fun StudioScreen(
                 when (activeTab) {
                     StudioDockTab.FONT_AND_COLOR -> FontAndColorTray(
                         style = style,
-                        isWidgetPreview = uiState.previewMode == StudioPreviewMode.WIDGET,
                         downloadedFontIds = uiState.downloadedFontIds,
                         downloadingFontIds = uiState.downloadingFontIds,
                         onStyleChange = onStyleChange,
@@ -328,6 +337,7 @@ fun StudioScreen(
                     )
                     StudioDockTab.LAYOUT_AND_POSITION -> LayoutAndPositionTray(
                         style = style,
+                        isWidgetPreview = uiState.previewMode == StudioPreviewMode.WIDGET,
                         onStyleChange = onStyleChange,
                     )
                     StudioDockTab.TOP_BAR -> TopBarBadgeTray(
@@ -337,6 +347,7 @@ fun StudioScreen(
                         onStyleChange = onStyleChange,
                     )
                     StudioDockTab.SCENE_AND_ADJUST -> SceneAndAdjustTray(
+                        isWidgetPreview = uiState.previewMode == StudioPreviewMode.WIDGET,
                         backdrops = uiState.backdrops,
                         selectedBackdropId = uiState.prefs.selectedBackdropId,
                         style = style,
@@ -426,7 +437,6 @@ private fun DockIconButton(
 @Composable
 private fun FontAndColorTray(
     style: StudioStyle,
-    isWidgetPreview: Boolean,
     downloadedFontIds: Set<String>,
     downloadingFontIds: Set<String>,
     onStyleChange: ((StudioStyle) -> StudioStyle) -> Unit,
@@ -477,19 +487,6 @@ private fun FontAndColorTray(
                 modifier = Modifier.weight(1f),
             )
             Text("${(style.textOpacity * 100).roundToInt()}%", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(36.dp))
-        }
-
-        if (isWidgetPreview) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Card", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(58.dp))
-                Slider(
-                    value = style.widgetCardOpacity,
-                    onValueChange = { v -> onStyleChange { it.copy(widgetCardOpacity = v) } },
-                    valueRange = 0.0f..1.0f,
-                    modifier = Modifier.weight(1f),
-                )
-                Text("${(style.widgetCardOpacity * 100).roundToInt()}%", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(36.dp))
-            }
         }
 
         HorizontalDivider()
@@ -584,6 +581,7 @@ private fun FontAndColorTray(
 @Composable
 private fun LayoutAndPositionTray(
     style: StudioStyle,
+    isWidgetPreview: Boolean,
     onStyleChange: ((StudioStyle) -> StudioStyle) -> Unit,
 ) {
     Column(
@@ -648,39 +646,40 @@ private fun LayoutAndPositionTray(
             Text("${(style.fontScale * 100).roundToInt()}%", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(38.dp))
         }
 
-        // Top / Mid / Center / Lower zone presets
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            items(VerticalZone.entries) { zone ->
-                FilterChip(
-                    selected = style.verticalZone == zone,
-                    onClick = { onStyleChange { it.copy(verticalZone = zone, verticalOffsetFraction = 0.0f) } },
-                    label = { Text(zone.label, fontSize = 11.sp) },
-                )
+        // Wallpaper-only placement & margin controls
+        if (!isWidgetPreview) {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                items(VerticalZone.entries) { zone ->
+                    FilterChip(
+                        selected = style.verticalZone == zone,
+                        onClick = { onStyleChange { it.copy(verticalZone = zone, verticalOffsetFraction = 0.0f) } },
+                        label = { Text(zone.label, fontSize = 11.sp) },
+                    )
+                }
             }
-        }
 
-        // Fine vertical offset & side margin sliders
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Fine Y", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(60.dp))
-            Slider(
-                value = style.verticalOffsetFraction,
-                onValueChange = { v -> onStyleChange { it.copy(verticalOffsetFraction = v) } },
-                valueRange = -0.18f..0.18f,
-                modifier = Modifier.weight(1f),
-            )
-            val pct = (style.verticalOffsetFraction * 100).roundToInt()
-            Text("${if (pct > 0) "+" else ""}$pct%", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(38.dp))
-        }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Fine Y", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(60.dp))
+                Slider(
+                    value = style.verticalOffsetFraction,
+                    onValueChange = { v -> onStyleChange { it.copy(verticalOffsetFraction = v) } },
+                    valueRange = -0.18f..0.18f,
+                    modifier = Modifier.weight(1f),
+                )
+                val pct = (style.verticalOffsetFraction * 100).roundToInt()
+                Text("${if (pct > 0) "+" else ""}$pct%", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(38.dp))
+            }
 
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Margin", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(60.dp))
-            Slider(
-                value = style.horizontalPaddingFraction,
-                onValueChange = { v -> onStyleChange { it.copy(horizontalPaddingFraction = v) } },
-                valueRange = 0.05f..0.22f,
-                modifier = Modifier.weight(1f),
-            )
-            Text("${(style.horizontalPaddingFraction * 100).roundToInt()}%", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(38.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Margin", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(60.dp))
+                Slider(
+                    value = style.horizontalPaddingFraction,
+                    onValueChange = { v -> onStyleChange { it.copy(horizontalPaddingFraction = v) } },
+                    valueRange = 0.05f..0.22f,
+                    modifier = Modifier.weight(1f),
+                )
+                Text("${(style.horizontalPaddingFraction * 100).roundToInt()}%", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(38.dp))
+            }
         }
     }
 }
@@ -819,6 +818,7 @@ private fun StepperControl(
 
 @Composable
 private fun SceneAndAdjustTray(
+    isWidgetPreview: Boolean,
     backdrops: List<BackdropItem>,
     selectedBackdropId: String,
     style: StudioStyle,
@@ -828,88 +828,121 @@ private fun SceneAndAdjustTray(
     onDeleteCustom: (String) -> Unit,
     onStyleChange: ((StudioStyle) -> StudioStyle) -> Unit,
 ) {
+    if (isWidgetPreview) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                text = "Widget Card Appearance",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Card Colour", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(78.dp))
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.weight(1f),
+                ) {
+                    items(WIDGET_CARD_COLOR_PRESETS) { argb ->
+                        val selected = style.widgetCardColorArgb == argb
+                        Box(
+                            modifier = Modifier
+                                .size(28.dp)
+                                .clip(CircleShape)
+                                .background(Color(argb))
+                                .border(
+                                    width = if (selected) 2.5.dp else 1.dp,
+                                    color = if (selected) MaterialTheme.colorScheme.primary
+                                    else MaterialTheme.colorScheme.outline,
+                                    shape = CircleShape,
+                                )
+                                .clickable { onStyleChange { it.copy(widgetCardColorArgb = argb) } },
+                        )
+                    }
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Card Opacity", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(78.dp))
+                Slider(
+                    value = style.widgetCardOpacity,
+                    onValueChange = { v -> onStyleChange { it.copy(widgetCardOpacity = v) } },
+                    valueRange = 0.0f..1.0f,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    "${(style.widgetCardOpacity * 100).roundToInt()}%",
+                    style = MaterialTheme.typography.labelSmall,
+                    modifier = Modifier.width(38.dp),
+                )
+            }
+        }
+        return
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Surface(
-                onClick = onPickPhoto,
-                shape = RoundedCornerShape(10.dp),
-                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
-                modifier = Modifier.size(50.dp, 74.dp),
-            ) {
-                Column(
-                    modifier = Modifier.fillMaxSize(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            item {
+                Surface(
+                    onClick = onPickPhoto,
+                    shape = RoundedCornerShape(10.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+                    modifier = Modifier.size(50.dp, 74.dp),
                 ) {
-                    Icon(Icons.Rounded.AddPhotoAlternate, contentDescription = "Add Photo", modifier = Modifier.size(18.dp))
-                    Text("Photo", fontSize = 10.sp)
+                    Column(
+                        modifier = Modifier.fillMaxSize(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        Icon(Icons.Rounded.AddPhotoAlternate, contentDescription = "Add Photo", modifier = Modifier.size(18.dp))
+                        Text("Photo", fontSize = 10.sp)
+                    }
                 }
             }
-
-            if (backdrops.isNotEmpty()) {
-                val selectedIdx = backdrops.indexOfFirst { it.id == selectedBackdropId }.coerceAtLeast(0)
-                val halfMax = Int.MAX_VALUE / 2
-                val startIndex = remember(backdrops.size) {
-                    halfMax - (halfMax % backdrops.size) + selectedIdx
+            items(backdrops, key = { it.id }) { item ->
+                val thumb by produceState<Bitmap?>(initialValue = null, item.id) {
+                    value = withContext(Dispatchers.IO) { onLoadThumbnail(item) }
                 }
-                val listState = rememberLazyListState(initialFirstVisibleItemIndex = startIndex)
-                LazyRow(
-                    state = listState,
-                    modifier = Modifier.weight(1f),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                val isSelected = item.id == selectedBackdropId
+                Box(
+                    modifier = Modifier
+                        .size(50.dp, 74.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .border(
+                            width = if (isSelected) 2.5.dp else 1.dp,
+                            color = if (isSelected) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
+                            shape = RoundedCornerShape(10.dp),
+                        )
+                        .clickable { onSelectBackdrop(item.id) },
                 ) {
-                    items(
-                        count = Int.MAX_VALUE,
-                        key = { index -> index },
-                    ) { index ->
-                        val item = backdrops[index % backdrops.size]
-                        val thumb by produceState<Bitmap?>(initialValue = null, item.id) {
-                            value = withContext(Dispatchers.IO) { onLoadThumbnail(item) }
-                        }
-                        val isSelected = item.id == selectedBackdropId
+                    if (thumb != null) {
+                        Image(
+                            bitmap = thumb!!.asImageBitmap(),
+                            contentDescription = item.title,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop,
+                        )
+                    }
+                    if (item is BackdropItem.CustomFile) {
                         Box(
                             modifier = Modifier
-                                .size(50.dp, 74.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .border(
-                                    width = if (isSelected) 2.5.dp else 1.dp,
-                                    color = if (isSelected) MaterialTheme.colorScheme.primary
-                                    else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
-                                    shape = RoundedCornerShape(10.dp),
-                                )
-                                .clickable { onSelectBackdrop(item.id) },
+                                .align(Alignment.TopEnd)
+                                .padding(2.dp)
+                                .size(18.dp)
+                                .clip(CircleShape)
+                                .background(Color.Black.copy(alpha = 0.65f))
+                                .clickable { onDeleteCustom(item.id) },
+                            contentAlignment = Alignment.Center,
                         ) {
-                            if (thumb != null) {
-                                Image(
-                                    bitmap = thumb!!.asImageBitmap(),
-                                    contentDescription = item.title,
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentScale = ContentScale.Crop,
-                                )
-                            }
-                            if (item is BackdropItem.CustomFile) {
-                                Box(
-                                    modifier = Modifier
-                                        .align(Alignment.TopEnd)
-                                        .padding(2.dp)
-                                        .size(18.dp)
-                                        .clip(CircleShape)
-                                        .background(Color.Black.copy(alpha = 0.65f))
-                                        .clickable { onDeleteCustom(item.id) },
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Icon(Icons.Rounded.Close, contentDescription = "Delete", tint = Color.White, modifier = Modifier.size(12.dp))
-                                }
-                            }
+                            Icon(Icons.Rounded.Close, contentDescription = "Delete", tint = Color.White, modifier = Modifier.size(12.dp))
                         }
                     }
                 }

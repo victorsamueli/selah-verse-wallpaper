@@ -32,7 +32,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.LibraryBooks
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.CreateNewFolder
@@ -342,12 +341,8 @@ fun DatabaseScreen(
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(16.dp),
                         )
-                        if (uiState.visibleLists.size > 1) {
-                            IconButton(onClick = { onRemoveCuratedList(list.id) }) {
-                                Icon(Icons.Rounded.Close, contentDescription = "Remove curated list")
-                            }
-                        } else {
-                            Spacer(Modifier.width(8.dp))
+                        IconButton(onClick = { onRemoveCuratedList(list.id) }) {
+                            Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete curated database")
                         }
                     }
                 }
@@ -588,6 +583,9 @@ fun DatabaseScreen(
                                             modifier = Modifier.weight(1f),
                                         ) {
                                             Text("Open", fontSize = 12.sp, maxLines = 1)
+                                        }
+                                        IconButton(onClick = { onRemoveCuratedList(plan.id) }) {
+                                            Icon(Icons.Rounded.DeleteOutline, contentDescription = "Remove curated database")
                                         }
                                     }
                                 }

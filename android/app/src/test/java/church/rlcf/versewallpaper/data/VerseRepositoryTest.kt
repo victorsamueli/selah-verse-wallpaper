@@ -90,4 +90,11 @@ class VerseRepositoryTest {
         assertTrue(csv.startsWith("week,date,type,reference,translation,text,tags\n"))
         assertTrue(csv.contains("1,2026-01-04,PRO,1 John 4:8,NASB,\"God is love, always\",Love;Promise"))
     }
+
+    @Test
+    fun `default output mode is off and theme defaults cleanly`() {
+        assertEquals(OutputMode.NONE, OutputMode.fromName(null))
+        assertEquals(ThemeAppearance.SYSTEM, ThemeAppearance.fromName(null))
+        assertEquals(ThemeAccent.TEAL, ThemeAccent.migrateLegacyPalette("OCEAN_TEAL"))
+    }
 }

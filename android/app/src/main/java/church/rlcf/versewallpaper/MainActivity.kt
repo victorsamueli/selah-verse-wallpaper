@@ -47,6 +47,7 @@ import church.rlcf.versewallpaper.ui.SettingsBottomSheet
 import church.rlcf.versewallpaper.ui.StudioPreviewMode
 import church.rlcf.versewallpaper.ui.StudioScreen
 import church.rlcf.versewallpaper.ui.theme.CosmosVerseTheme
+import church.rlcf.versewallpaper.ui.theme.isAppDarkTheme
 
 class MainActivity : ComponentActivity() {
 
@@ -61,7 +62,25 @@ class MainActivity : ComponentActivity() {
         )
         setContent {
             val uiState by viewModel.uiState.collectAsState()
-            CosmosVerseTheme(palette = uiState.prefs.appTheme) {
+            val isDark = isAppDarkTheme(uiState.prefs.themeAppearance)
+            LaunchedEffect(isDark) {
+                enableEdgeToEdge(
+                    statusBarStyle = if (isDark) {
+                        SystemBarStyle.dark(Color.TRANSPARENT)
+                    } else {
+                        SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                    },
+                    navigationBarStyle = if (isDark) {
+                        SystemBarStyle.dark(Color.TRANSPARENT)
+                    } else {
+                        SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                    },
+                )
+            }
+            CosmosVerseTheme(
+                appearance = uiState.prefs.themeAppearance,
+                accent = uiState.prefs.themeAccent,
+            ) {
                 SelahApp(viewModel, uiState)
             }
         }
@@ -207,8 +226,6 @@ private fun SelahApp(
                 onToggleAutoSwitch = viewModel::toggleAutoSwitch,
                 onUpdateScheduleConfig = viewModel::updateScheduleConfig,
                 onApplyNow = viewModel::applyCurrentOutput,
-                onDownloadPack = viewModel::downloadPack,
-                onDeletePack = viewModel::deletePack,
                 modifier = Modifier.padding(innerPadding),
             )
         }
@@ -222,8 +239,8 @@ private fun SelahApp(
         SettingsBottomSheet(
             uiState = uiState,
             onDismiss = { showSettingsSheet = false },
-            onSelectTheme = viewModel::selectAppTheme,
-            onPinWidget = viewModel::pinWidgetToHomeScreen,
+            onSelectAppearance = viewModel::selectThemeAppearance,
+            onSelectAccent = viewModel::selectThemeAccent,
             onMessage = viewModel::emitMessage,
         )
     }
