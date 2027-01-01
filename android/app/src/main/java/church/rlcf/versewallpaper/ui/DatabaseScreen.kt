@@ -243,7 +243,7 @@ fun DatabaseScreen(
                             fontWeight = FontWeight.SemiBold,
                         )
                         Text(
-                            text = "Preview CSV & add Adults & Youth, Primary, or Preschool (${uiState.curatedPlans.size} available)",
+                            text = "Preview CSV & add RLCF 2027 & 2026 plans (${uiState.curatedPlans.size} available)",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -320,7 +320,7 @@ fun DatabaseScreen(
                     )
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = if (list.isCustom) list.label else "${list.label} · RLCF 2026",
+                            text = if (list.isCustom) list.label else "${list.label} · RLCF ${list.year}",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
                         )
@@ -536,7 +536,7 @@ fun DatabaseScreen(
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 Text(
-                                    text = "${plan.label} · RLCF 2026",
+                                    text = "${plan.label} · RLCF ${plan.year}",
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.SemiBold,
                                 )

@@ -97,4 +97,20 @@ class VerseRepositoryTest {
         assertEquals(ThemeAppearance.SYSTEM, ThemeAppearance.fromName(null))
         assertEquals(ThemeAccent.TEAL, ThemeAccent.migrateLegacyPalette("OCEAN_TEAL"))
     }
+
+    @Test
+    fun `resolves 2027 sunday plan across year start midweek and week 52`() {
+        val sample2027 = listOf(
+            VerseItem("a1", 1, "2027-01-03", "PRO", "Verse 1", "Deuteronomy 30:11", "NASB"),
+            VerseItem("a2", 2, "2027-01-10", "CMD", "Verse 2", "Psalm 66:18", "NASB"),
+            VerseItem("a52", 52, "2027-12-26", "CMD", "Verse 52", "1 Peter 5:5", "NASB"),
+        )
+        assertEquals("a1", VerseRepository.resolveVerseForDate(sample2027, LocalDate.of(2027, 1, 1)).id)
+        assertEquals("a1", VerseRepository.resolveVerseForDate(sample2027, LocalDate.of(2027, 1, 6)).id)
+        assertEquals("a2", VerseRepository.resolveVerseForDate(sample2027, LocalDate.of(2027, 1, 10)).id)
+        assertEquals("a52", VerseRepository.resolveVerseForDate(sample2027, LocalDate.of(2027, 12, 26)).id)
+        assertEquals(PlanId.ADULT_2027, PlanId.fromSlug("unknown"))
+        assertEquals(PlanId.ADULT_2027, PlanId.fromSlug("adult_2027"))
+        assertEquals(PlanId.ADULT, PlanId.fromSlug("adult"))
+    }
 }

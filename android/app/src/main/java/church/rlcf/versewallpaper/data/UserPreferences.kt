@@ -18,14 +18,14 @@ import java.time.DayOfWeek
 private val Context.dataStore by preferencesDataStore(name = "rlcf_verse_prefs")
 
 data class UserPrefsState(
-    val selectedListId: String = PlanId.ADULT.slug,
+    val selectedListId: String = PlanId.ADULT_2027.slug,
     val pinnedVerseId: String? = null,
     val selectedBackdropId: String = WallpaperCatalog.DEFAULT_BACKDROP_ID,
     val outputMode: OutputMode = OutputMode.NONE,
     val target: WallpaperTarget = WallpaperTarget.BOTH,
     val autoSwitchEnabled: Boolean = true,
     val scheduleConfig: ScheduleConfig = ScheduleConfig(),
-    val addedCuratedIds: Set<String> = setOf(PlanId.ADULT.slug),
+    val addedCuratedIds: Set<String> = setOf(PlanId.ADULT_2027.slug),
     val wasWidgetPlaced: Boolean = false,
     val themeAppearance: ThemeAppearance = ThemeAppearance.SYSTEM,
     val themeAccent: ThemeAccent = ThemeAccent.GOLD,
@@ -85,10 +85,10 @@ class UserPreferences(private val context: Context) {
     val stateFlow: Flow<UserPrefsState> = context.dataStore.data.map { prefs ->
         val listId = prefs[Keys.SELECTED_LIST_ID]
             ?: prefs[Keys.LEGACY_SELECTED_PLAN]
-            ?: PlanId.ADULT.slug
+            ?: PlanId.ADULT_2027.slug
         val builtInSlugs = PlanId.entries.map { it.slug }.toSet()
         val addedCuratedIds = prefs[Keys.ADDED_CURATED_IDS] ?: buildSet {
-            add(PlanId.ADULT.slug)
+            add(PlanId.ADULT_2027.slug)
             if (listId in builtInSlugs) add(listId)
         }
         UserPrefsState(
@@ -162,14 +162,14 @@ class UserPreferences(private val context: Context) {
 
     suspend fun addCuratedList(listId: String) {
         context.dataStore.edit { prefs ->
-            val current = prefs[Keys.ADDED_CURATED_IDS] ?: setOf(PlanId.ADULT.slug)
+            val current = prefs[Keys.ADDED_CURATED_IDS] ?: setOf(PlanId.ADULT_2027.slug)
             prefs[Keys.ADDED_CURATED_IDS] = current + listId
         }
     }
 
     suspend fun removeCuratedList(listId: String) {
         context.dataStore.edit { prefs ->
-            val current = prefs[Keys.ADDED_CURATED_IDS] ?: setOf(PlanId.ADULT.slug)
+            val current = prefs[Keys.ADDED_CURATED_IDS] ?: setOf(PlanId.ADULT_2027.slug)
             prefs[Keys.ADDED_CURATED_IDS] = current - listId
         }
     }

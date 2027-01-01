@@ -24,12 +24,13 @@ data class ScheduleConfig(
 }
 
 enum class PlanId(val slug: String, val displayName: String, val subtitle: String) {
+    ADULT_2027("adult_2027", "Adults & Youth", "52 weekly verses · 2027"),
     ADULT("adult", "Adults & Youth", "52 weekly verses · 2026"),
     PRIMARY("primary", "Primary", "48 weekly verses · 2026"),
     PRESCHOOL("preschool", "Preschool", "52 weekly verses · 2026");
 
     companion object {
-        fun fromSlug(slug: String): PlanId = entries.firstOrNull { it.slug == slug } ?: ADULT
+        fun fromSlug(slug: String): PlanId = entries.firstOrNull { it.slug == slug } ?: ADULT_2027
     }
 }
 

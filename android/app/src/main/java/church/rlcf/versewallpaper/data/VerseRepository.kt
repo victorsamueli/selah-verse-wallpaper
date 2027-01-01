@@ -14,19 +14,24 @@ class VerseRepository(private val context: Context) {
         prettyPrint = true
     }
 
-    private var cachedBuiltIn: PlansBundle? = null
+    private var cachedBuiltInPlans: List<PlanData>? = null
 
     private val customFile: File
         get() = File(context.filesDir, "custom_lists.json")
 
     fun loadBuiltInPlans(): List<PlanData> {
-        val bundle = cachedBuiltIn ?: run {
-            val raw = context.assets.open("plans/rlcf_2026_plans.json")
-                .bufferedReader()
-                .use { it.readText() }
-            json.decodeFromString<PlansBundle>(raw).also { cachedBuiltIn = it }
+        return cachedBuiltInPlans ?: run {
+            val assetPaths = listOf("plans/rlcf_2027_plans.json", "plans/rlcf_2026_plans.json")
+            val combined = assetPaths.flatMap { path ->
+                runCatching {
+                    val raw = context.assets.open(path)
+                        .bufferedReader()
+                        .use { it.readText() }
+                    json.decodeFromString<PlansBundle>(raw).plans
+                }.getOrDefault(emptyList())
+            }
+            combined.also { cachedBuiltInPlans = it }
         }
-        return bundle.plans
     }
 
     fun loadCustomLists(): List<PlanData> {
@@ -178,7 +183,8 @@ class VerseRepository(private val context: Context) {
             }
             if (!isCustom && verses.all { it.date.isNotBlank() }) {
                 val sorted = verses.sortedBy { LocalDate.parse(it.date) }
-                if (today.year == 2026) {
+                val planYear = runCatching { LocalDate.parse(sorted.first().date).year }.getOrNull()
+                if (planYear != null && today.year == planYear) {
                     val match = sorted.lastOrNull { !LocalDate.parse(it.date).isAfter(today) }
                     return match ?: sorted.first()
                 }
